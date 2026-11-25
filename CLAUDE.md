@@ -30,7 +30,7 @@ Pages are TanStack Router file routes. The preview's page picker lists the pages
 - Read params with `Route.useParams()`. Keep state a user should be able to link to (filters, tab, selected row) in search params: declare `validateSearch` and read with `Route.useSearch()`.
 - Navigate with `<Link to="/tickets/$ticketId" params={{ ticketId }}>` or `useNavigate()` from `@tanstack/react-router`, never `<a href>`, `window.location` or `history.pushState`. Links are type-checked against the routes, so `pnpm lint` fails on a link to a page that does not exist.
 - Components used by one page go next to it in a `-`-prefixed folder (`tickets/-components/`), which the router skips. Shared ones go in `src/components/`.
-- `src/routeTree.gen.ts` is generated from `src/routes/` by the dev server. Never edit it; commit it with your route changes.
+- `src/routeTree.gen.ts` is generated from `src/routes/` by the dev server and by `pnpm lint`. Never edit it, not even to resolve a merge conflict (run `pnpm lint` instead); commit it with your route changes.
 
 ## Backend (`backend/`)
 

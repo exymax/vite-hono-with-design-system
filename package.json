@@ -5,7 +5,7 @@
 	"scripts": {
 		"dev": "concurrently -k -n frontend,backend -c cyan,magenta \"BACKEND_PORT=3002 pnpm --filter ./frontend dev\" \"PORT=3002 pnpm --filter ./backend dev\"",
 		"build": "pnpm --filter ./frontend build && pnpm --filter ./backend build",
-		"lint": "oxlint && pnpm -r --parallel typecheck"
+		"lint": "oxlint --ignore-pattern frontend/src/routeTree.gen.ts && pnpm -r --parallel typecheck"
 	},
 	"devDependencies": {
 		"concurrently": "^10.0.6",
