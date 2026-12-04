@@ -1,0 +1,207 @@
+// @ts-check
+/**
+ * @fileoverview Checks the parts of a design system package that are fixed, so that publishing never ships a system an
+ * app or an agent can't use. Returns the problems; an empty list means the package is valid.
+ */
+import { existsSync } from "node:fs";
+import { readdir, readFile } from "node:fs/promises";
+import { join, relative } from "node:path";
+import { EXAMPLE_LAYOUTS, parseComponentReadme } from "./readme.js";
+import { generateTokensCss, listTokenProblems } from "./tokens.js";
+
+const REQUIRED_PATHS = ["package.json", "design-system.json", "tokens.css", "styles.css", "src/index.ts", "src/provider.tsx", "src/components"];
+const STYLES_HEAD = ['@import "./tokens.css";', '@source "./src";', '@source not "./src/components/*/examples";'];
+const BRAND_FILES = ["logo.svg", "mark.svg", "favicon.svg"];
+const COMPONENT_EXPORT = /export \* from "\.\/components\/([\w-]+)\/[\w.-]+";/g;
+const CLIENT_DIRECTIVE = /^\s*["']use client["']/;
+const NEXT_IMPORT = /from\s+["']next\/|import\(\s*["']next\//;
+const VITE_ENV = /import\.meta\.env/;
+
+/**
+ * @param {string} dir
+ * @returns {Promise<string[]>} every file under dir
+ */
+async function listFiles(dir) {
+	if (!existsSync(dir)) {
+		return [];
+	}
+
+	const entries = await readdir(dir, { withFileTypes: true, recursive: true });
+
+	return entries.filter((entry) => entry.isFile()).map((entry) => join(entry.parentPath, entry.name));
+}
+
+/**
+ * @param {string} packageDir the design system package
+ * @returns {Promise<string[]>}
+ */
+export async function validateDesignSystem(packageDir) {
+	const problems = [];
+	const path = (/** @type {string} */ relativePath) => join(packageDir, relativePath);
+	const read = (/** @type {string} */ relativePath) => readFile(path(relativePath), "utf8");
+
+	for (const required of REQUIRED_PATHS) {
+		if (!existsSync(path(required))) {
+			problems.push(`${required} is missing`);
+		}
+	}
+
+	if (problems.length > 0) {
+		return problems;
+	}
+
+	const packageJson = JSON.parse(await read("package.json"));
+
+	if (packageJson.name !== "@major/design-system") {
+		problems.push(`package.json: the name must be @major/design-system, not ${packageJson.name}`);
+	}
+
+	if (packageJson.exports?.["."] !== "./src/index.ts" || packageJson.exports?.["./styles.css"] !== "./styles.css") {
+		problems.push('package.json: exports must map "." to ./src/index.ts and "./styles.css" to ./styles.css');
+	}
+
+	/** @type {import("./types").DesignSystem | undefined} */
+	let system;
+
+	try {
+		system = JSON.parse(await read("design-system.json"));
+	} catch (error) {
+		problems.push(`design-system.json is not valid JSON: ${error instanceof Error ? error.message : String(error)}`);
+	}
+
+	if (system) {
+		if (system.schemaVersion !== 1) {
+			problems.push("design-system.json: schemaVersion must be 1");
+		}
+
+		const tokenProblems = listTokenProblems(system);
+		problems.push(...tokenProblems.map((problem) => `design-system.json: ${problem}`));
+
+		if (tokenProblems.length === 0 && (await generateTokensCss(system)) !== (await read("tokens.css"))) {
+			problems.push("tokens.css doesn't match design-system.json: regenerate it with `pnpm --filter @major/design-system-showcase tokens`");
+		}
+
+		const library = system.external?.library;
+
+		if (library && !packageJson.dependencies?.[library]) {
+			problems.push(`design-system.json names ${library} as the external library, but package.json doesn't depend on it`);
+		}
+	}
+
+	const styles = await read("styles.css");
+
+	for (const line of STYLES_HEAD) {
+		if (!styles.includes(line)) {
+			problems.push(`styles.css must keep \`${line}\``);
+		}
+	}
+
+	const index = await read("src/index.ts");
+
+	if (!index.includes('"./provider"') || !(await read("src/provider.tsx")).includes("export function DesignSystemProvider")) {
+		problems.push("src/index.ts must export DesignSystemProvider from ./provider");
+	}
+
+	const exportedFolders = [...index.matchAll(COMPONENT_EXPORT)].map((match) => match[1]);
+	const folders = (await readdir(path("src/components"), { withFileTypes: true })).filter((entry) => entry.isDirectory()).map((entry) => entry.name);
+
+	for (const folder of exportedFolders.filter((name) => !folders.includes(name))) {
+		problems.push(`src/index.ts exports src/components/${folder}/, which doesn't exist`);
+	}
+
+	for (const folder of folders) {
+		const dir = `src/components/${folder}`;
+		const files = await readdir(path(dir));
+		// A folder without source stands for a component of the external library, which src/index.ts re-exports.
+		const hasSource = files.some((file) => /\.tsx?$/.test(file));
+
+		if (hasSource && !exportedFolders.includes(folder)) {
+			problems.push(`${dir} isn't exported from src/index.ts`);
+		}
+
+		if (!hasSource && !system?.external?.library) {
+			problems.push(`${dir} has no source, and design-system.json names no external library it could come from`);
+		}
+
+		const examples = existsSync(path(`${dir}/examples`)) ? (await readdir(path(`${dir}/examples`))).filter((file) => file.endsWith(".tsx")) : [];
+
+		if (examples.length === 0) {
+			problems.push(`${dir}: examples/ has no examples (one .tsx file each)`);
+		}
+
+		for (const file of examples) {
+			if (!/export default function\b/.test(await read(`${dir}/examples/${file}`))) {
+				problems.push(`${dir}/examples/${file} must export a default function component`);
+			}
+		}
+
+		if (!existsSync(path(`${dir}/README.md`))) {
+			problems.push(`${dir}: README.md is missing`);
+			continue;
+		}
+
+		const readme = parseComponentReadme(await read(`${dir}/README.md`));
+		const placed = readme.blocks.flatMap((block) => (block.kind === "example" ? [block] : []));
+
+		if (!readme.group) {
+			problems.push(`${dir}/README.md must open with frontmatter naming its group: \`group: Inputs\` between two \`---\` lines`);
+		}
+
+		for (const example of placed) {
+			if (!examples.includes(`${example.src}.tsx`)) {
+				problems.push(`${dir}/README.md places <Example src="${example.src}" />, but examples/${example.src}.tsx doesn't exist`);
+			}
+
+			if (example.layout && !EXAMPLE_LAYOUTS.includes(example.layout)) {
+				problems.push(`${dir}/README.md: <Example src="${example.src}" /> has layout "${example.layout}"; use one of ${EXAMPLE_LAYOUTS.join(", ")}`);
+			}
+		}
+
+		for (const file of examples.filter((file) => !placed.some((example) => `${example.src}.tsx` === file))) {
+			problems.push(`${dir}/examples/${file} isn't placed in README.md: add <Example src="${file.replace(/\.tsx$/, "")}" /> where it belongs`);
+		}
+	}
+
+	const assetEntries = existsSync(path("assets")) ? await readdir(path("assets"), { withFileTypes: true }) : [];
+	const hasLogo = assetEntries.some((entry) => entry.isFile() && BRAND_FILES.includes(entry.name));
+
+	if (hasLogo) {
+		for (const name of BRAND_FILES) {
+			if (!existsSync(path(`assets/${name}`))) {
+				problems.push(`assets/${name} is missing: a logo comes as logo.svg, mark.svg and favicon.svg`);
+			}
+		}
+
+		if (!exportedFolders.includes("logo") || !folders.includes("logo")) {
+			problems.push("assets/ has a logo, so src/components/logo/ must have a Logo component, exported from src/index.ts");
+		}
+	}
+
+	for (const entry of assetEntries) {
+		if (entry.isDirectory() && !existsSync(path(`assets/${entry.name}/README.md`))) {
+			problems.push(`assets/${entry.name}: README.md is missing (what its files are and when to use them)`);
+		}
+	}
+
+	const sources = [...(await listFiles(path("src"))), ...(await listFiles(path("docs")))].filter((file) => /\.[cm]?[jt]sx?$/.test(file));
+
+	for (const file of sources) {
+		const source = await readFile(file, "utf8");
+		const name = relative(packageDir, file);
+
+		// Examples are only for the showcase; apps never render them.
+		if (name.startsWith("src/components/") && !name.includes("/examples/") && file.endsWith(".tsx") && !CLIENT_DIRECTIVE.test(source)) {
+			problems.push(`${name} must start with "use client" (Next.js apps render the package too)`);
+		}
+
+		if (NEXT_IMPORT.test(source)) {
+			problems.push(`${name} imports next/*: the package must work in Vite apps too`);
+		}
+
+		if (VITE_ENV.test(source)) {
+			problems.push(`${name} reads import.meta.env: the package must work in Next.js apps too`);
+		}
+	}
+
+	return problems;
+}

@@ -1,0 +1,32 @@
+{
+	"name": "@major/design-system-showcase",
+	"private": true,
+	"type": "module",
+	"exports": {
+		".": "./src/index.ts",
+		"./vite-plugin": "./vite-plugin.js"
+	},
+	"scripts": {
+		"typecheck": "tsc --noEmit -p .",
+		"tokens": "node bin/tokens.js",
+		"validate": "node bin/validate.js"
+	},
+	"dependencies": {
+		"@tanstack/react-router": "^1.170.46",
+		"lucide-react": "^1.61.0",
+		"react-docgen-typescript": "^2.4.0",
+		"react-markdown": "^10.1.0",
+		"remark-gfm": "^4.0.1",
+		"shiki": "^4.6.0",
+		"typescript": "^6.0.3"
+	},
+	"devDependencies": {
+		"@types/node": "^24.19.2",
+		"@types/react": "^19.3.0",
+		"@types/react-dom": "^19.3.0",
+		"react": "^19.3.1",
+		"react-dom": "^19.3.1",
+		"tailwindcss": "^4.3.3",
+		"vite": "^8.3.5"
+	}
+}

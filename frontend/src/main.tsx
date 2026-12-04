@@ -1,9 +1,10 @@
 /**
- * Mounts the React app into #root with the router built from the file routes in src/routes/.
+ * Mounts the React app into #root with the router built from the file routes in src/routes/, inside the design system's provider.
  */
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { createRouter, RouterProvider } from "@tanstack/react-router";
+import { DesignSystemProvider } from "@major/design-system";
 import { routeTree } from "./routeTree.gen";
 import "./styles.css";
 
@@ -18,6 +19,8 @@ declare module "@tanstack/react-router" {
 
 createRoot(document.getElementById("root")!).render(
 	<StrictMode>
-		<RouterProvider router={router} />
+		<DesignSystemProvider>
+			<RouterProvider router={router} />
+		</DesignSystemProvider>
 	</StrictMode>,
 );

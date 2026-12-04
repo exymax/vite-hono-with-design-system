@@ -1,0 +1,89 @@
+/**
+ * @fileoverview The shape of design-system.json, shared by the tokens generator and the showcase page.
+ */
+
+export type Font =
+	| { family: string; source: "npm"; package: string; fallback?: string }
+	| { family: string; source: "google"; weights?: string; fallback?: string }
+	| {
+			family: string;
+			source: "file";
+			files: Array<{ path: string; weight?: string; style?: string }>;
+			fallback?: string;
+	  };
+
+export interface TypeStep {
+	size: string;
+	lineHeight: string;
+}
+
+export interface TypeStyle {
+	font: string;
+	size: string;
+	weight: number;
+	tracking?: string;
+}
+
+/** A primitive reference ("neutral.900") or a CSS color, the same in both themes or one per theme. */
+export type SemanticColor = string | { light: string; dark: string };
+
+export interface DesignSystem {
+	schemaVersion: 1;
+	name: string;
+	description: string;
+	typography: {
+		fonts: Record<string, Font>;
+		scale: Record<string, TypeStep>;
+		styles?: Record<string, TypeStyle>;
+	};
+	color: {
+		primitives: Record<string, Record<string, string>>;
+		semantic: Record<string, SemanticColor>;
+	};
+	spacing?: Record<string, string>;
+	radius?: Record<string, string>;
+	border?: Record<string, string>;
+	elevation?: Record<string, string>;
+	layout?: {
+		breakpoints?: Record<string, string>;
+		container?: Record<string, string>;
+		grid?: Record<string, string | number>;
+	};
+	motion?: {
+		duration?: Record<string, string>;
+		easing?: Record<string, string>;
+	};
+	iconography?: {
+		library?: string;
+		sizes?: Record<string, number>;
+		stroke?: number;
+	};
+	assets?: {
+		logo?: string;
+		mark?: string;
+		favicon?: string;
+	};
+	external?: {
+		library?: string;
+		docs?: string;
+		cssVariables?: Record<string, string>;
+	};
+}
+
+/** A part of a component's README: markdown, or an example its `<Example src="…" />` line places there. */
+export type ReadmeBlock =
+	| { kind: "markdown"; source: string }
+	| {
+			kind: "example";
+			/** "variants" for examples/variants.tsx. */
+			src: string;
+			title?: string;
+			/** One of EXAMPLE_LAYOUTS; row when the line names none. */
+			layout?: string;
+	  };
+
+export interface ComponentReadme {
+	/** The group its frontmatter names: where the components index lists it. */
+	group?: string;
+	blocks: ReadmeBlock[];
+}

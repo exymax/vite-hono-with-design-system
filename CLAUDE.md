@@ -3,9 +3,10 @@
 This app is a pnpm workspace with a separate frontend and backend.
 
 ```
-frontend/   Vite + React single-page app (static files, served from /)
-backend/    Hono API, every route under /api
-shared/     types used by both (optional: rename or delete it freely)
+frontend/                  Vite + React single-page app (static files, served from /)
+backend/                   Hono API, every route under /api
+shared/                    types used by both (optional: rename or delete it freely)
+packages/design-system/    the design system: components, tokens, fonts and docs (@major/design-system)
 ```
 
 `pnpm dev` runs both: Vite on `$PORT`, the backend on 3002. Vite proxies `/api/*` to the backend, so the app behaves like production, where `/api/*` goes to the backend and every other path goes to the frontend.
@@ -16,10 +17,17 @@ shared/     types used by both (optional: rename or delete it freely)
 - Never put secrets in `VITE_*` variables. They are baked into the public JS bundle. Secrets belong in the backend.
 - Do not change Vite's `base`, `build.outDir` or `build.assetsDir`. The platform serves `frontend/dist` with Vite's defaults (`/`, `dist`, `assets`).
 - Any path without a file extension serves `index.html`, so client-side routes and deep links work.
-- Style with Tailwind CSS 4 and the theme tokens (`bg-background`, `text-muted-foreground`, `bg-card`, `border`, `text-destructive`, ...). Never hardcode colors.
-- Theme tokens live in `src/theme.css` (CSS variables) and `src/styles.css` maps them to Tailwind. Do not edit `src/theme.css` by hand.
-- shadcn/ui is initialized (`components.json`). Add components from `frontend/`: `npx shadcn@latest add button`. They go to `src/components/ui/`.
 - `@/` resolves to `frontend/src/`. Merge class names with `cn()` from `@/lib/utils`.
+
+## Design system (`packages/design-system/`)
+
+The app's UI comes from the design system package, `@major/design-system`: its components, tokens and fonts.
+
+- Import components from the package: `import { Button, Card } from "@major/design-system"`. Before designing a screen, read `packages/design-system/docs/`. Before using a component, read its `README.md` and the examples it places (`examples/*.tsx`) in `packages/design-system/src/components/<name>/`.
+- Style with Tailwind CSS 4 and the system's utilities (`bg-background`, `text-muted-foreground`, `bg-card`, `border`, `text-destructive`, ...). The utilities that exist are the `@theme` blocks of `packages/design-system/tokens.css`. Never hardcode colors or use arbitrary values.
+- `tokens.css` is generated from `design-system.json`: never edit it. To change a token for this app only, override its CSS variable in `frontend/src/styles.css`, below the package's import.
+- A component the package lacks is added to the package, never to `frontend/`: `pnpm --filter @major/design-system component:add <shadcn name>` puts it in `src/components/<name>/` and exports it. Then write its `README.md` and `examples/` next to it, like the others: one example per file (a default-exported component), each placed in the README with `<Example src="<file name>" />` on its own line under the part it shows; the README's frontmatter names its group (`group: Inputs`).
+- The package must work in Next.js apps too: every `.tsx` in `src/components/` except examples starts with `"use client"`, and the package never imports `next/*` or reads `import.meta.env`.
 
 ## Pages (`frontend/src/routes/`)
 

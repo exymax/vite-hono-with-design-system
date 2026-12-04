@@ -1,0 +1,93 @@
+/*
+ * The showcase's own Tailwind build. The app's stylesheet scans neither the showcase nor the components' examples
+ * (apps must not get their classes), so this one does, with the design system's tokens.
+ */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "../../design-system/tokens.css";
+
+@source "./";
+@source "../../design-system/src";
+@source "../../design-system/docs";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Markdown from docs/ and the components' READMEs. */
+@layer components {
+  .ds-prose {
+    @apply flex max-w-[720px] flex-col gap-4 text-[15px] leading-7 text-foreground;
+  }
+  .ds-prose h1 {
+    @apply text-2xl font-semibold tracking-tight;
+    font-family: var(--font-heading, var(--font-sans));
+  }
+  .ds-prose h2 {
+    @apply mt-4 text-xl font-semibold tracking-tight;
+    font-family: var(--font-heading, var(--font-sans));
+  }
+  .ds-prose h3 {
+    @apply mt-2 text-base font-semibold;
+    font-family: var(--font-heading, var(--font-sans));
+  }
+  .ds-prose h4 {
+    @apply text-sm font-semibold;
+  }
+  .ds-prose p,
+  .ds-prose li {
+    @apply text-foreground/90;
+  }
+  .ds-prose ul {
+    @apply flex list-disc flex-col gap-1.5 pl-5 marker:text-muted-foreground;
+  }
+  .ds-prose ol {
+    @apply flex list-decimal flex-col gap-1.5 pl-5 marker:text-muted-foreground;
+  }
+  .ds-prose strong {
+    @apply font-semibold text-foreground;
+  }
+  .ds-prose a {
+    @apply font-medium underline decoration-border underline-offset-4 hover:decoration-foreground;
+  }
+  .ds-prose h2 a,
+  .ds-prose h3 a,
+  .ds-prose h4 a {
+    @apply no-underline hover:underline;
+  }
+  .ds-prose code {
+    @apply rounded-md border border-border bg-muted/60 px-1.5 py-px font-mono text-[12.5px];
+  }
+  .ds-prose pre {
+    @apply overflow-x-auto rounded-xl border border-border bg-muted/40 p-4 font-mono text-xs leading-5;
+  }
+  .ds-prose pre code {
+    @apply border-0 bg-transparent p-0;
+  }
+  .ds-prose blockquote {
+    @apply border-l-2 border-border pl-4 text-muted-foreground;
+  }
+  .ds-prose table {
+    @apply w-full border-collapse overflow-hidden rounded-xl text-left text-sm;
+  }
+  .ds-prose th {
+    @apply border-b border-border px-3 py-2 text-xs font-medium text-muted-foreground;
+  }
+  .ds-prose td {
+    @apply border-b border-border px-3 py-2.5 align-top leading-6;
+  }
+  .ds-prose hr {
+    @apply border-border;
+  }
+}
+
+/* Highlighted code: GitHub's light and dark colours, whatever the system's tokens are. */
+.ds-code span[style] {
+  color: var(--shiki-light);
+  font-style: var(--shiki-light-font-style);
+  font-weight: var(--shiki-light-font-weight);
+}
+
+.dark .ds-code span[style] {
+  color: var(--shiki-dark);
+  font-style: var(--shiki-dark-font-style);
+  font-weight: var(--shiki-dark-font-weight);
+}
