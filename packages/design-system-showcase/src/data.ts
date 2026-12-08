@@ -8,9 +8,10 @@ import type { ComponentType } from "react";
 import componentProps from "virtual:design-system-props";
 import json from "../../design-system/design-system.json";
 import packageJson from "../../design-system/package.json";
+import { listBrandFiles } from "../lib/brand";
 import { OTHER_GROUP, compareGroups, parseComponentReadme, parseDocPage, toComponentName, toTitle } from "../lib/readme";
 import type { ComponentProps } from "../lib/types-props";
-import type { DesignSystem, ReadmeBlock } from "../lib/types";
+import type { BrandFile, DesignSystem, ReadmeBlock } from "../lib/types";
 
 export const designSystem = json as DesignSystem;
 
@@ -119,14 +120,21 @@ export interface AssetFolder {
 const assetUrls = import.meta.glob<string>("../../design-system/assets/**/*", { query: "?url", import: "default", eager: true });
 const assetReadmes = import.meta.glob<string>("../../design-system/assets/**/README.md", { query: "?raw", import: "default", eager: true });
 
-const BRAND_FILES = ["logo.svg", "mark.svg", "favicon.svg"];
+export interface BrandAssetFile extends AssetFile {
+	brand: BrandFile;
+}
 
-/** The logo, mark and favicon the system has, in that order. */
-export const brandFiles: AssetFile[] = BRAND_FILES.flatMap((name) => {
-	const url = assetUrls[`${PACKAGE_PREFIX}assets/${name}`];
+const topAssetNames = Object.keys(assetUrls)
+	.map((path) => toPackagePath(path).slice("assets/".length))
+	.filter((name) => !name.includes("/"));
 
-	return url ? [{ path: `assets/${name}`, name, url }] : [];
-});
+/** The brand's own files at the top of assets/: the logo, the mark, their dark versions and the favicon. */
+export const brandFiles: BrandAssetFile[] = listBrandFiles(topAssetNames).map((brand) => ({
+	path: `assets/${brand.fileName}`,
+	name: brand.fileName,
+	url: assetUrls[`${PACKAGE_PREFIX}assets/${brand.fileName}`],
+	brand,
+}));
 
 const foldersByName = new Map<string, AssetFolder>();
 

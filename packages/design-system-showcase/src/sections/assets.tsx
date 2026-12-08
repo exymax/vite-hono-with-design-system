@@ -1,22 +1,25 @@
 /**
- * @fileoverview The assets page: the logo, mark and favicon first, then a block per folder in assets/ with its README and files.
+ * @fileoverview The assets page: the brand's files (logo, mark, their dark versions, favicon) first, then a block per folder
+ * in assets/ with its README and files.
  */
 import { withoutTitle } from "../../lib/readme";
 import { assetFolders, brandFiles, slugify, type AssetFile } from "../data";
-import { EmptyNote, Markdown, Page, Panel, SourcePath, Subsection } from "../ui";
+import { EmptyNote, Markdown, Page, Panel, SourcePath, Subsection, cx } from "../ui";
 
-const IMAGE = /\.(svg|png|jpe?g|gif|webp|avif)$/i;
+const IMAGE = /\.(svg|png|jpe?g|gif|webp|avif|ico)$/i;
 
-const BRAND_USE: Record<string, string> = {
-	"logo.svg": "The full logo, for headers and sign-in pages.",
-	"mark.svg": "The symbol alone, where the logo doesn't fit.",
-	"favicon.svg": "The browser tab icon.",
-};
-
-function AssetCard({ file, note }: { file: AssetFile; note?: string }) {
+/** A logo or mark shows on the background it's made for: a dark version on black, the others on white. */
+function AssetCard({ file, note, plate }: { file: AssetFile; note?: string; plate?: "light" | "dark" }) {
 	return (
 		<Panel className="flex flex-col overflow-hidden">
-			<div className="flex h-40 items-center justify-center bg-sc-muted/40 p-8">
+			<div
+				className={cx(
+					"flex h-40 items-center justify-center p-8",
+					plate === "light" && "bg-white",
+					plate === "dark" && "bg-black",
+					!plate && "bg-sc-muted/40",
+				)}
+			>
 				{IMAGE.test(file.name) ? (
 					<img src={file.url} alt="" className="size-full object-contain" />
 				) : (
@@ -44,16 +47,22 @@ export function AssetsPage() {
 		<Page eyebrow="Brand" title="Assets" description="The brand's files. Apps use them as they are; nobody redraws them.">
 			{isEmpty && (
 				<EmptyNote>
-					This system has no brand assets yet. A logo goes in assets/logo.svg, mark.svg and favicon.svg, with a Logo component that renders
-					it. Other assets go in a folder each, with a README.md on when to use them.
+					This system has no brand assets yet. The brand's own files go at the top of assets/: logo, logo-dark, mark, mark-dark and favicon,
+					as the brand has them, with a Logo component that shows them as they are. Other assets go in a folder each, with a README.md on
+					when to use them.
 				</EmptyNote>
 			)}
 
 			{brandFiles.length > 0 && (
-				<Subsection id="logo" title="Logo" description="Rendered in apps by the Logo component.">
+				<Subsection id="logo" title="Logo" description="Rendered in apps by the Logo component, as the brand made them.">
 					<div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
 						{brandFiles.map((file) => (
-							<AssetCard key={file.path} file={file} note={BRAND_USE[file.name]} />
+							<AssetCard
+								key={file.path}
+								file={file}
+								note={file.brand.use}
+								plate={file.brand.name === "favicon" ? undefined : file.brand.darkVersionOf ? "dark" : "light"}
+							/>
 						))}
 					</div>
 				</Subsection>

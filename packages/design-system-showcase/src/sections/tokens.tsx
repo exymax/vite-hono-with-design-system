@@ -16,7 +16,7 @@ const SECTION_DESCRIPTIONS: Record<TokenGroup, string> = {
 		? "The fonts, the size scale and the named text styles."
 		: "The fonts, the size scale and the named text styles. Each style is a utility: text-<name>.",
 	color: isLibraryTheming
-		? "Primitives are the raw scales; semantic colors are what components and apps use."
+		? "Semantic colors are what components and apps use, each one of the library's variables."
 		: "Primitives are the raw scales; semantic colors name a primitive per theme and are what components and apps use.",
 	spacing: isLibraryTheming ? "The spacing steps." : "The spacing steps behind padding, margin and gap utilities.",
 	radius: isLibraryTheming ? "Corner radii." : "Corner radii, used as rounded-<name>.",
@@ -171,7 +171,7 @@ function resolveColor(value: string): { ref?: string; css: string } {
 		return { css: value };
 	}
 
-	return { ref: value, css: designSystem.color.primitives[ref[1]]?.[ref[2]] ?? "transparent" };
+	return { ref: value, css: designSystem.color.primitives?.[ref[1]]?.[ref[2]] ?? "transparent" };
 }
 
 const themesOf = (value: string | { light: string; dark: string }) => (typeof value === "string" ? { light: value, dark: value } : value);
@@ -197,7 +197,7 @@ function SwatchHalf({ css, background, label }: { css: string; background: strin
 }
 
 function ColorSection() {
-	const { primitives, semantic } = designSystem.color;
+	const { primitives = {}, semantic } = designSystem.color;
 	const background = themesOf(semantic.background);
 	const lightBackground = resolveColor(background.light).css;
 	const darkBackground = resolveColor(background.dark).css;
@@ -244,28 +244,30 @@ function ColorSection() {
 				</div>
 			</Subsection>
 
-			<Subsection id="primitives" title="Primitives" description="The raw scales semantic colors point to. Apps don't use them directly.">
-				<div className="flex flex-col gap-6">
-					{Object.entries(primitives).map(([group, shades]) => (
-						<div key={group} className="flex flex-col gap-2.5">
-							<span className="text-sm font-medium capitalize">{group}</span>
-							<div className="flex overflow-hidden rounded-xl border border-sc-border">
-								{Object.entries(shades).map(([shade, value]) => (
-									<span key={shade} className="h-14 min-w-0 flex-1" style={{ background: value }} title={`${group}.${shade} ${value}`} />
-								))}
+			{Object.keys(primitives).length > 0 && (
+				<Subsection id="primitives" title="Primitives" description="The raw scales semantic colors point to. Apps don't use them directly.">
+					<div className="flex flex-col gap-6">
+						{Object.entries(primitives).map(([group, shades]) => (
+							<div key={group} className="flex flex-col gap-2.5">
+								<span className="text-sm font-medium capitalize">{group}</span>
+								<div className="flex overflow-hidden rounded-xl border border-sc-border">
+									{Object.entries(shades).map(([shade, value]) => (
+										<span key={shade} className="h-14 min-w-0 flex-1" style={{ background: value }} title={`${group}.${shade} ${value}`} />
+									))}
+								</div>
+								<div className="flex">
+									{Object.entries(shades).map(([shade, value]) => (
+										<div key={shade} className="flex min-w-0 flex-1 flex-col gap-0.5 pr-1">
+											<span className="text-xs font-medium">{shade}</span>
+											<span className="truncate font-mono text-[10px] text-sc-muted-foreground">{value}</span>
+										</div>
+									))}
+								</div>
 							</div>
-							<div className="flex">
-								{Object.entries(shades).map(([shade, value]) => (
-									<div key={shade} className="flex min-w-0 flex-1 flex-col gap-0.5 pr-1">
-										<span className="text-xs font-medium">{shade}</span>
-										<span className="truncate font-mono text-[10px] text-sc-muted-foreground">{value}</span>
-									</div>
-								))}
-							</div>
-						</div>
-					))}
-				</div>
-			</Subsection>
+						))}
+					</div>
+				</Subsection>
+			)}
 		</TokenSection>
 	);
 }

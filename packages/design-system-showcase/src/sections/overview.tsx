@@ -95,7 +95,8 @@ export function OverviewPage() {
 			{library && (
 				<p className="rounded-xl border border-sc-border bg-sc-muted/40 px-5 py-4 text-sm leading-6">
 					Built on <span className="font-medium">{library.name}</span>
-					{library.version && ` ${library.version}`}. The package re-exports all of it, styled with this system&apos;s tokens: apps
+					{library.version && ` ${library.version}`}. The package re-exports it,{" "}
+					{designSystem.external?.theming === "library" ? "used as it ships" : "styled with this system's tokens"}: apps
 					import it from <span className="font-mono text-[13px]">@major/design-system</span>, never from {library.name}. Components lists
 					the ones the brand documents.
 					{library.docs && (

@@ -37,7 +37,8 @@ export interface DesignSystem {
 		styles?: Record<string, TypeStyle>;
 	};
 	color: {
-		primitives: Record<string, Record<string, string>>;
+		/** Optional: a system whose library owns the look may have none. */
+		primitives?: Record<string, Record<string, string>>;
 		semantic: Record<string, SemanticColor>;
 	};
 	spacing?: Record<string, string>;
@@ -57,11 +58,6 @@ export interface DesignSystem {
 		library?: string;
 		sizes?: Record<string, number>;
 		stroke?: number;
-	};
-	assets?: {
-		logo?: string;
-		mark?: string;
-		favicon?: string;
 	};
 	external?: {
 		library?: string;
@@ -101,4 +97,19 @@ export interface ComponentReadme {
 	/** The group its frontmatter names: where the components index lists it. */
 	group?: string;
 	blocks: ReadmeBlock[];
+}
+
+/** A brand file the package may have at the top of assets/, as brand.js lists them. */
+export interface BrandFileKind {
+	/** The file's name without its extension, as in "logo-dark". */
+	name: string;
+	formats: string[];
+	/** A dark version's base file, which it needs. */
+	darkVersionOf?: string;
+	use: string;
+}
+
+export interface BrandFile extends BrandFileKind {
+	/** The name of the file in assets/, as in "logo-dark.png". */
+	fileName: string;
 }

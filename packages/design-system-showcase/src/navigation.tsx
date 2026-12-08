@@ -153,12 +153,16 @@ function Group({ entry, current, isOpen, onOpenChange }: { entry: NavParent; cur
 }
 
 function Brand() {
-	const mark = brandFiles.find((file) => file.name === "mark.svg");
+	const mark = brandFiles.find((file) => file.brand.name === "mark");
+	const darkMark = brandFiles.find((file) => file.brand.name === "mark-dark");
 
 	return (
 		<div className="flex min-w-0 items-center gap-2.5 px-2">
 			{mark ? (
-				<img src={mark.url} alt="" className="size-7 shrink-0 object-contain" />
+				<>
+					<img src={mark.url} alt="" className={cx("size-7 shrink-0 object-contain", darkMark && "dark:hidden")} />
+					{darkMark && <img src={darkMark.url} alt="" className="hidden size-7 shrink-0 object-contain dark:block" />}
+				</>
 			) : (
 				<span className="grid size-7 shrink-0 place-items-center rounded-lg bg-sc-primary text-sm font-semibold text-sc-primary-foreground" style={HEADING_STYLE}>
 					{designSystem.name.charAt(0)}

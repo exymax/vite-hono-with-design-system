@@ -7,6 +7,7 @@
 import { existsSync } from "node:fs";
 import { readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { listBrandFiles } from "./brand.js";
 import { OTHER_GROUP, compareGroups, firstParagraphOf, parseComponentReadme, parseDocPage, summaryOf, toComponentName, toTitle } from "./readme.js";
 
 export const DOCS_INDEX_PATH = "docs/index.md";
@@ -75,7 +76,14 @@ export async function generateDocsIndex(packageDir) {
 	const hasDocs = (/** @type {string} */ folder) => docSections.some((section) => section.folder === folder && section.lines.length > 0);
 
 	const assetEntries = await listEntries(path("assets"));
-	const hasLogo = assetEntries.some((entry) => entry.isFile() && entry.name === "logo.svg");
+	const brandFiles = listBrandFiles(assetEntries.filter((entry) => entry.isFile()).map((entry) => entry.name));
+	const filesOf = (/** @type {string[]} */ names) =>
+		brandFiles
+			.filter((file) => names.includes(file.name))
+			.map((file) => `\`assets/${file.fileName}\``)
+			.join(", ");
+	const hasLogo = brandFiles.some((file) => file.name === "logo");
+	const favicon = filesOf(["favicon"]);
 	const assetLines = await Promise.all(
 		assetEntries
 			.filter((entry) => entry.isDirectory() && existsSync(path(`assets/${entry.name}/README.md`)))
@@ -113,7 +121,7 @@ export async function generateDocsIndex(packageDir) {
 		hasDocs("introduction") && "- **What the system is:** `docs/introduction/`.",
 		`- **Building a screen:** ${hasDocs("guidelines") ? "`docs/guidelines/`, then " : ""}the README of each component you use and the examples it places.`,
 		`- **Colors, type, spacing, radius, elevation, motion:** ${hasDocs("foundations") ? "`docs/foundations/` for how to use them, " : ""}\`design-system.json\` for the values. ${isLibraryTheming ? `Style only with ${library}'s own utilities and variables, as its docs name them: its look is fixed, and the tokens describe it without changing it.` : "Style only with the utilities in the `@theme` block of `tokens.css`."}`,
-		(hasLogo || assetLines.length > 0) && "- **The logo and brand assets:** Brand, below.",
+		(brandFiles.length > 0 || assetLines.length > 0) && "- **The logo and brand assets:** Brand, below.",
 	].filter(Boolean);
 
 	const builtOn = library
@@ -126,11 +134,16 @@ export async function generateDocsIndex(packageDir) {
 		: [];
 
 	const brand =
-		hasLogo || assetLines.length > 0
+		brandFiles.length > 0 || assetLines.length > 0
 			? [
 					"## Brand",
 					"",
-					...(hasLogo ? ["- **Logo:** `<Logo />` from the package. Files: `assets/logo.svg`, `assets/mark.svg`, `assets/favicon.svg`."] : []),
+					...(hasLogo
+						? [
+								`- **Logo:** \`<Logo />\` from the package, with the variants its README names. It shows the brand's files as they are, never redrawn or recolored: ${filesOf(["logo", "logo-dark", "mark", "mark-dark"])}.`,
+							]
+						: []),
+					...(favicon ? [`- **Favicon:** ${favicon}.`] : []),
 					...assetLines,
 					"",
 				]

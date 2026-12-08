@@ -6,13 +6,13 @@
 import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
+import { BRAND_FILES, listBrandFiles } from "./brand.js";
 import { DOCS_INDEX_PATH, generateDocsIndex } from "./docs-index.js";
 import { EXAMPLE_LAYOUTS, parseComponentReadme, parseDocPage } from "./readme.js";
 import { generateTokensCss, listTokenProblems } from "./tokens.js";
 
 const REQUIRED_PATHS = ["package.json", "design-system.json", "tokens.css", "styles.css", "src/index.ts", "src/provider.tsx", "src/components"];
 const STYLES_HEAD = ['@import "./tokens.css";', '@source "./src";', '@source not "./src/components/*/examples";'];
-const BRAND_FILES = ["logo.svg", "mark.svg", "favicon.svg"];
 const COMPONENT_EXPORT = /export \* from "\.\/components\/([\w-]+)\/[\w.-]+";/g;
 const CLIENT_DIRECTIVE = /^\s*["']use client["']/;
 const NEXT_IMPORT = /from\s+["']next\/|import\(\s*["']next\//;
@@ -227,18 +227,29 @@ export async function validateDesignSystem(packageDir) {
 	}
 
 	const assetEntries = existsSync(path("assets")) ? await readdir(path("assets"), { withFileTypes: true }) : [];
-	const hasLogo = assetEntries.some((entry) => entry.isFile() && BRAND_FILES.includes(entry.name));
+	const assetFileNames = assetEntries.filter((entry) => entry.isFile()).map((entry) => entry.name);
+	const brandFiles = listBrandFiles(assetFileNames);
 
-	if (hasLogo) {
-		for (const name of BRAND_FILES) {
-			if (!existsSync(path(`assets/${name}`))) {
-				problems.push(`assets/${name} is missing: a logo comes as logo.svg, mark.svg and favicon.svg`);
-			}
+	for (const kind of BRAND_FILES) {
+		const files = brandFiles.filter((file) => file.name === kind.name).map((file) => file.fileName);
+		const misformatted = assetFileNames.filter((fileName) => fileName.startsWith(`${kind.name}.`) && !files.includes(fileName));
+
+		if (files.length > 1) {
+			problems.push(`assets/ has ${files.join(" and ")}: keep one ${kind.name}, an SVG when the brand has one`);
 		}
 
-		if (!exportedFolders.includes("logo") || !folders.includes("logo")) {
-			problems.push("assets/ has a logo, so src/components/logo/ must have a Logo component, exported from src/index.ts");
+		for (const fileName of misformatted) {
+			problems.push(`assets/${fileName}: a ${kind.name} comes as ${kind.formats.join(", ")}`);
 		}
+
+		if (files.length > 0 && kind.darkVersionOf && !brandFiles.some((file) => file.name === kind.darkVersionOf)) {
+			problems.push(`assets/${files[0]} is the dark version of a ${kind.darkVersionOf}, which assets/ doesn't have`);
+		}
+	}
+
+	// The folder loop above already holds a logo.tsx to its export and a source-less folder to the external library.
+	if (brandFiles.some((file) => file.name === "logo") && !folders.includes("logo")) {
+		problems.push("assets/ has a logo, so src/components/logo/ must document a Logo component: the brand library's, or a logo.tsx");
 	}
 
 	for (const entry of assetEntries) {
