@@ -5,8 +5,9 @@
  */
 import { existsSync } from "node:fs";
 import { readdir, readFile } from "node:fs/promises";
-import { join, relative } from "node:path";
-import { EXAMPLE_LAYOUTS, parseComponentReadme } from "./readme.js";
+import { join, relative, sep } from "node:path";
+import { DOCS_INDEX_PATH, generateDocsIndex } from "./docs-index.js";
+import { EXAMPLE_LAYOUTS, parseComponentReadme, parseDocPage } from "./readme.js";
 import { generateTokensCss, listTokenProblems } from "./tokens.js";
 
 const REQUIRED_PATHS = ["package.json", "design-system.json", "tokens.css", "styles.css", "src/index.ts", "src/provider.tsx", "src/components"];
@@ -180,6 +181,27 @@ export async function validateDesignSystem(packageDir) {
 	for (const entry of assetEntries) {
 		if (entry.isDirectory() && !existsSync(path(`assets/${entry.name}/README.md`))) {
 			problems.push(`assets/${entry.name}: README.md is missing (what its files are and when to use them)`);
+		}
+	}
+
+	const docPages = (await listFiles(path("docs"))).filter((file) => file.endsWith(".md") && relative(packageDir, file) !== DOCS_INDEX_PATH);
+
+	for (const file of docPages) {
+		const name = relative(packageDir, file);
+		const source = await readFile(file, "utf8");
+
+		// The showcase shows only the files in docs/<folder>/.
+		if (name.split(sep).length > 2 && !parseDocPage(source, name).description) {
+			problems.push(`${name} must open with frontmatter giving its one line for docs/index.md: \`description: …\` between two \`---\` lines`);
+		}
+	}
+
+	if (system) {
+		const expectedIndex = await generateDocsIndex(packageDir);
+		const currentIndex = await read(DOCS_INDEX_PATH).catch(() => "");
+
+		if (expectedIndex !== currentIndex) {
+			problems.push(`${DOCS_INDEX_PATH} doesn't match the package: rewrite it with \`pnpm --filter @major/design-system-showcase index\``);
 		}
 	}
 

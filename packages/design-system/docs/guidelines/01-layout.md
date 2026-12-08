@@ -1,3 +1,7 @@
+---
+description: The three kinds of screen (list, record, dashboard) and how wide content goes.
+---
+
 # Layout
 
 Most screens are one of three kinds. Start from the one that fits.

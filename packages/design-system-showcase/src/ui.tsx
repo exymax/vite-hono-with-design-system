@@ -265,8 +265,6 @@ export function Markdown({ source, anchorPrefix }: { source: string; anchorPrefi
 }
 
 /** The markdown without its first "# Title" line, which the page shows as the anchored heading instead. */
-export const withoutTitle = (source: string) => source.replace(/^\s*#\s+.+\n+/, "");
-
 interface PreviewBoundaryState {
 	error?: Error;
 }

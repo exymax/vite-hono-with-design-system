@@ -1,3 +1,7 @@
+---
+description: What the system is for and how apps import it.
+---
+
 # About this system
 
 Major's built-in system is for internal tools: tables of records, forms that edit them, dashboards that summarize them. It stays neutral so that the data, the status colors and the primary action are what people see first.

@@ -9,6 +9,7 @@
 	"scripts": {
 		"typecheck": "tsc --noEmit -p .",
 		"tokens": "node bin/tokens.js",
+		"index": "node bin/index.js",
 		"validate": "node bin/validate.js"
 	},
 	"dependencies": {

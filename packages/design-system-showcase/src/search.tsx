@@ -7,7 +7,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { CornerDownLeft, FileText, Search as SearchIcon, type LucideIcon } from "lucide-react";
 import { components } from "./data";
 import { buildNav, isParent } from "./navigation";
-import { summaryOf } from "./sections/components";
+import { summaryOf } from "../lib/readme";
 import { cx } from "./ui";
 
 interface SearchEntry {

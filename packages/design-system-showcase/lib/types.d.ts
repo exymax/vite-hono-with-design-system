@@ -82,6 +82,14 @@ export type ReadmeBlock =
 			layout?: string;
 	  };
 
+export interface DocPage {
+	title: string;
+	/** The one line its frontmatter gives: what docs/index.md says about the page. */
+	description?: string;
+	/** The markdown without its frontmatter. */
+	body: string;
+}
+
 export interface ComponentReadme {
 	/** The group its frontmatter names: where the components index lists it. */
 	group?: string;

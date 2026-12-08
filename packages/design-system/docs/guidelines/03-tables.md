@@ -1,3 +1,7 @@
+---
+description: What a table's columns, statuses, row actions, empty state and loading state look like.
+---
+
 # Tables
 
 - The first column identifies the record (a name or an ID) and opens it.

@@ -15,7 +15,8 @@ import {
 	library,
 	tokenPage,
 } from "../data";
-import { AnchorHeading, HEADING_STYLE, Markdown, PageLink, PreviewBoundary, SourcePath, withoutTitle } from "../ui";
+import { withoutTitle } from "../../lib/readme";
+import { AnchorHeading, HEADING_STYLE, Markdown, PageLink, PreviewBoundary, SourcePath } from "../ui";
 import { listTokenGroups } from "./tokens";
 
 interface OverviewCard {

@@ -1,3 +1,7 @@
+---
+description: Fonts, text sizes, heading levels, numbers in tables and sentence case.
+---
+
 Geist for everything, Geist Mono for IDs, amounts in tables and code.
 
 - Body text is `text-sm`. Internal tools are read at a desk, often in a dense table; 14px keeps more rows on screen.

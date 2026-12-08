@@ -8,7 +8,7 @@ import type { ComponentType } from "react";
 import componentProps from "virtual:design-system-props";
 import json from "../../design-system/design-system.json";
 import packageJson from "../../design-system/package.json";
-import { parseComponentReadme } from "../lib/readme";
+import { OTHER_GROUP, compareGroups, parseComponentReadme, parseDocPage, toComponentName, toTitle } from "../lib/readme";
 import type { ComponentProps } from "../lib/types-props";
 import type { DesignSystem, ReadmeBlock } from "../lib/types";
 
@@ -18,30 +18,12 @@ export const designSystem = json as DesignSystem;
 const PACKAGE_PREFIX = "../../design-system/";
 const toPackagePath = (path: string) => path.slice(PACKAGE_PREFIX.length);
 
-/** "01-color-usage.md" → "Color usage". */
-const toTitle = (fileName: string) => {
-	const words = fileName
-		.replace(/\.[^.]+$/, "")
-		.replace(/^\d+[-_ ]*/, "")
-		.replace(/[-_]+/g, " ")
-		.trim();
-
-	return words.charAt(0).toUpperCase() + words.slice(1);
-};
-
 /** "Color usage" → "color-usage", a part of a page's path or an anchor. */
 export const slugify = (text: string) =>
 	text
 		.toLowerCase()
 		.replace(/[^a-z0-9]+/g, "-")
 		.replace(/^-|-$/g, "");
-
-/** "dropdown-menu" → "DropdownMenu". */
-const toComponentName = (folder: string) =>
-	folder
-		.split("-")
-		.map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-		.join("");
 
 // ---------- docs ----------
 
@@ -70,14 +52,14 @@ for (const [path, source] of Object.entries(docSources).sort(([a], [b]) => a.loc
 		continue;
 	}
 
-	const heading = /^#\s+(.+)$/m.exec(source)?.[1];
 	const files = docFolders.get(folder) ?? [];
 	const fileName = rest[rest.length - 1];
+	const { title, body } = parseDocPage(source, fileName);
 	files.push({
 		path: toPackagePath(path),
 		page: `${folder}/${slugify(fileName.replace(/\.md$/, "").replace(/^\d+[-_ ]*/, ""))}`,
-		title: heading ?? toTitle(fileName),
-		source,
+		title,
+		source: body,
 	});
 	docFolders.set(folder, files);
 }
@@ -214,10 +196,6 @@ const examplesOf = (folder: string): ComponentExample[] =>
 			source: exampleSources[path],
 		}));
 
-/** The groups READMEs put their components in, in the order the page shows them; any other group follows. */
-const GROUP_ORDER = ["Brand", "Actions", "Inputs", "Data display", "Feedback", "Navigation", "Overlays", "Layout"];
-const OTHER_GROUP = "Other";
-
 /** The plugin reads every folder in src/components, so its keys are the components. */
 const componentFolders = Object.keys(componentProps);
 
@@ -251,12 +229,6 @@ export const components: ComponentEntry[] = componentFolders
 	})
 	.sort((a, b) => a.name.localeCompare(b.name));
 
-const groupRank = (group: string) => {
-	const index = GROUP_ORDER.indexOf(group);
-
-	return index === -1 ? GROUP_ORDER.length + (group === OTHER_GROUP ? 1 : 0) : index;
-};
-
 export const componentGroups = [...new Set(components.map((component) => component.group))]
-	.sort((a, b) => groupRank(a) - groupRank(b) || a.localeCompare(b))
+	.sort(compareGroups)
 	.map((group) => ({ group, components: components.filter((component) => component.group === group) }));

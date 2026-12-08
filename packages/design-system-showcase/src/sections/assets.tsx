@@ -1,8 +1,9 @@
 /**
  * @fileoverview The assets page: the logo, mark and favicon first, then a block per folder in assets/ with its README and files.
  */
+import { withoutTitle } from "../../lib/readme";
 import { assetFolders, brandFiles, slugify, type AssetFile } from "../data";
-import { EmptyNote, Markdown, Page, Panel, SourcePath, Subsection, withoutTitle } from "../ui";
+import { EmptyNote, Markdown, Page, Panel, SourcePath, Subsection } from "../ui";
 
 const IMAGE = /\.(svg|png|jpe?g|gif|webp|avif)$/i;
 

@@ -4,8 +4,9 @@
 import { useState, type ReactNode } from "react";
 import { Moon, Play, Sun } from "lucide-react";
 import { icons, toIconProps } from "virtual:design-system-icons";
+import { withoutTitle } from "../../lib/readme";
 import { designSystem, foundationsByGroup, type TokenGroup } from "../data";
-import { Code, Markdown, Page, Panel, SourcePath, Subsection, cx, withoutTitle } from "../ui";
+import { Code, Markdown, Page, Panel, SourcePath, Subsection, cx } from "../ui";
 
 const SECTION_DESCRIPTIONS: Record<TokenGroup, string> = {
 	typography: "The fonts, the size scale and the named text styles. Each style is a utility: text-<name>.",

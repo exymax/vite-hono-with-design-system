@@ -1,3 +1,7 @@
+---
+description: How UI text reads: buttons, errors, confirmations and the business's own words.
+---
+
 # Writing
 
 - Short and plain. Say what happened and what to do next.

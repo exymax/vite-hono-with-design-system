@@ -1,3 +1,7 @@
+---
+description: What apps keep working on top of the components: labels, focus rings, contrast, no hover-only content.
+---
+
 # Accessibility
 
 The components handle focus, keyboard and screen reader behavior. Apps keep it working:

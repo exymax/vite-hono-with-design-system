@@ -1,3 +1,7 @@
+---
+description: Which semantic color means what: primary for the one main action, destructive for deletes and errors, status as a Badge.
+---
+
 Color carries meaning here, so most of the screen is neutral.
 
 - Use `primary` for the one action a screen is about. A screen with three primary buttons has none.

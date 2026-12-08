@@ -5,17 +5,10 @@
  */
 import { ArrowRight } from "lucide-react";
 import type { ComponentProps } from "../../lib/types-props";
+import { summaryOf, withoutTitle } from "../../lib/readme";
 import type { ReadmeBlock } from "../../lib/types";
 import { componentGroups, components, library, slugify, type ComponentEntry, type ComponentExample } from "../data";
-import { AnchorHeading, Code, EmptyNote, ExampleFrame, Markdown, Page, PageLink, SourcePath, Subsection, Tag, withoutTitle } from "../ui";
-
-/** The README's first paragraph, as plain text: what the index says about a component. */
-export const summaryOf = (readme: ReadmeBlock[]) =>
-	withoutTitle(readme.find((block) => block.kind === "markdown")?.source ?? "")
-		.split(/\n\s*\n/)
-		.find((paragraph) => !/^\s*(#|```|<|import )/.test(paragraph))
-		?.replace(/[`*_]/g, "")
-		.trim();
+import { AnchorHeading, Code, EmptyNote, ExampleFrame, Markdown, Page, PageLink, SourcePath, Subsection, Tag } from "../ui";
 
 function SourceTag({ component }: { component: ComponentEntry }) {
 	return component.library ? <Tag tone="primary">From {component.library}</Tag> : <Tag>Own component</Tag>;

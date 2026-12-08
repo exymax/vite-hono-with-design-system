@@ -1,11 +1,13 @@
 // @ts-check
 /**
- * @fileoverview The showcase's Vite plugin: keeps tokens.css in step with design-system.json, and serves the
- * components' props, read from their types, as the module "virtual:design-system-props".
+ * @fileoverview The showcase's Vite plugin: keeps tokens.css in step with design-system.json and docs/index.md in step
+ * with the package, and serves the components' props, read from their types, as the module "virtual:design-system-props".
  */
 import { readdir, readFile } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
+import { DOCS_INDEX_PATH, writeDocsIndex } from "./lib/docs-index.js";
 import { createLibraryPropsReader, createPropsReader } from "./lib/props.js";
+import { toComponentName } from "./lib/readme.js";
 import { writeTokensCss } from "./lib/tokens.js";
 
 /** @typedef {import("./lib/types-props").ComponentProps} ComponentProps */
@@ -28,13 +30,6 @@ const ICON_SAMPLES = {
 	"@phosphor-icons/react": { names: ["MagnifyingGlass", "Gear", "Bell", "Check", "Plus"], toProps: "({ size }) => ({ size })" },
 };
 
-/** "text-input" → "TextInput", the export a library component's folder stands for. */
-const toExportName = (/** @type {string} */ folder) =>
-	folder
-		.split("-")
-		.map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-		.join("");
-
 /**
  * @param {{ packageDir: string }} options packageDir is the design system package
  * @returns {import("vite").Plugin}
@@ -43,6 +38,10 @@ export default function designSystemShowcase({ packageDir }) {
 	const designSystemJson = join(packageDir, "design-system.json");
 	const indexFile = join(packageDir, "src", "index.ts");
 	const componentsDir = join(packageDir, "src", "components");
+	const packageJsonFile = join(packageDir, "package.json");
+	const docsDir = join(packageDir, "docs");
+	const assetsDir = join(packageDir, "assets");
+	const docsIndexFile = join(packageDir, DOCS_INDEX_PATH);
 	// The icons module sits in the package, so the icon library resolves from the package's own dependencies.
 	const iconsFile = join(packageDir, "src", ".showcase-icons.js");
 	const readProps = createPropsReader(packageDir);
@@ -87,10 +86,10 @@ export default function designSystemShowcase({ packageDir }) {
 		const libraryFolders = folders.filter((folder) => folder.sources.length === 0).map((folder) => folder.folder);
 
 		if (!libraryCache || libraryFolders.some((folder) => !libraryCache?.[folder])) {
-			const byName = libraryFolders.length > 0 ? readLibraryProps(libraryFolders.map(toExportName)) : {};
+			const byName = libraryFolders.length > 0 ? readLibraryProps(libraryFolders.map(toComponentName)) : {};
 			libraryCache = Object.fromEntries(
 				libraryFolders.map((folder) => {
-					const read = byName[toExportName(folder)];
+					const read = byName[toComponentName(folder)];
 
 					return [folder, { fromLibrary: true, parts: read?.parts ?? [], sharedProps: read?.sharedProps ?? 0 }];
 				}),
@@ -120,6 +119,23 @@ export default function designSystemShowcase({ packageDir }) {
 		}
 	}
 
+	async function regenerateDocsIndex() {
+		try {
+			if (await writeDocsIndex(packageDir)) {
+				logger?.info("docs/index.md rewritten from the package", { timestamp: true });
+			}
+		} catch (error) {
+			logger?.error(error instanceof Error ? error.message : String(error), { timestamp: true });
+		}
+	}
+
+	/** Whether a change to file can change what docs/index.md says. */
+	const isIndexed = (/** @type {string} */ file) =>
+		file !== docsIndexFile &&
+		(file === designSystemJson ||
+			file === packageJsonFile ||
+			[docsDir, assetsDir, componentsDir].some((dir) => file.startsWith(dir + sep)));
+
 	return {
 		name: "design-system-showcase",
 		configResolved(config) {
@@ -127,6 +143,7 @@ export default function designSystemShowcase({ packageDir }) {
 		},
 		async buildStart() {
 			await regenerateTokens();
+			await regenerateDocsIndex();
 		},
 		resolveId(id) {
 			if (id === PROPS_ID) {
@@ -152,9 +169,13 @@ export default function designSystemShowcase({ packageDir }) {
 				: "export const icons = [];\nexport const toIconProps = () => ({});";
 		},
 		configureServer(server) {
-			server.watcher.add([designSystemJson, componentsDir, indexFile]);
+			server.watcher.add([designSystemJson, packageJsonFile, componentsDir, indexFile, docsDir, assetsDir]);
 
 			const onFileEvent = async (/** @type {string} */ file, /** @type {"change" | "add" | "unlink" | "addDir" | "unlinkDir"} */ event) => {
+				if (isIndexed(file)) {
+					await regenerateDocsIndex();
+				}
+
 				if (file === designSystemJson) {
 					await regenerateTokens();
 

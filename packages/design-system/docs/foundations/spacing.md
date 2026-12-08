@@ -1,3 +1,7 @@
+---
+description: The 4px spacing steps to use inside components, between fields, between sections and around the page.
+---
+
 Spacing comes in steps of 4px. Use the steps; never a value between them.
 
 - Inside a component: 2 (8px) to 3 (12px).
