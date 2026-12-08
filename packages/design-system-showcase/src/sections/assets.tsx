@@ -16,21 +16,21 @@ const BRAND_USE: Record<string, string> = {
 function AssetCard({ file, note }: { file: AssetFile; note?: string }) {
 	return (
 		<Panel className="flex flex-col overflow-hidden">
-			<div className="flex h-40 items-center justify-center bg-muted/40 p-8">
+			<div className="flex h-40 items-center justify-center bg-sc-muted/40 p-8">
 				{IMAGE.test(file.name) ? (
 					<img src={file.url} alt="" className="size-full object-contain" />
 				) : (
-					<span className="font-mono text-xs text-muted-foreground">{file.name.split(".").pop()?.toUpperCase()}</span>
+					<span className="font-mono text-xs text-sc-muted-foreground">{file.name.split(".").pop()?.toUpperCase()}</span>
 				)}
 			</div>
-			<div className="flex flex-col gap-1 border-t border-border px-4 py-3">
+			<div className="flex flex-col gap-1 border-t border-sc-border px-4 py-3">
 				<div className="flex items-baseline justify-between gap-2">
 					<span className="truncate text-sm font-medium">{file.name}</span>
-					<a href={file.url} download className="shrink-0 text-xs font-medium text-muted-foreground hover:text-foreground">
+					<a href={file.url} download className="shrink-0 text-xs font-medium text-sc-muted-foreground hover:text-sc-foreground">
 						Download
 					</a>
 				</div>
-				{note && <span className="text-xs leading-5 text-muted-foreground">{note}</span>}
+				{note && <span className="text-xs leading-5 text-sc-muted-foreground">{note}</span>}
 				<SourcePath path={file.path} />
 			</div>
 		</Panel>

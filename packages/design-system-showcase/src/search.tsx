@@ -110,7 +110,7 @@ function listResults(entries: SearchEntry[], query: string): SearchEntry[] {
 
 function Kbd({ children }: { children: ReactNode }) {
 	return (
-		<kbd className="inline-flex h-5 min-w-5 items-center justify-center rounded border border-border bg-foreground/[0.04] px-1 font-sans text-[11px] leading-none text-muted-foreground">
+		<kbd className="inline-flex h-5 min-w-5 items-center justify-center rounded border border-sc-border bg-sc-foreground/[0.04] px-1 font-sans text-[11px] leading-none text-sc-muted-foreground">
 			{children}
 		</kbd>
 	);
@@ -125,7 +125,7 @@ export function SearchButton({ onOpen }: { onOpen: () => void }) {
 			type="button"
 			onClick={onOpen}
 			aria-keyshortcuts={isApple ? "Meta+K" : "Control+K"}
-			className="flex h-8 w-full items-center gap-2 rounded-lg border border-border bg-background pr-1.5 pl-2.5 text-left text-[13px] text-muted-foreground outline-none transition-colors hover:border-foreground/25 focus-visible:ring-2 focus-visible:ring-ring dark:bg-card"
+			className="flex h-8 w-full items-center gap-2 rounded-lg border border-sc-border bg-sc-background pr-1.5 pl-2.5 text-left text-[13px] text-sc-muted-foreground outline-none transition-colors hover:border-sc-foreground/25 focus-visible:ring-2 focus-visible:ring-sc-ring dark:bg-sc-card"
 		>
 			<SearchIcon className="size-4 shrink-0 stroke-[1.5]" />
 			<span className="flex-1">Search</span>
@@ -141,7 +141,7 @@ export function SearchIconButton({ onOpen }: { onOpen: () => void }) {
 			type="button"
 			aria-label="Search"
 			onClick={onOpen}
-			className="grid size-8 place-items-center rounded-lg text-muted-foreground hover:bg-foreground/5 hover:text-foreground"
+			className="grid size-8 place-items-center rounded-lg text-sc-muted-foreground hover:bg-sc-foreground/5 hover:text-sc-foreground"
 		>
 			<SearchIcon className="size-4" />
 		</button>
@@ -199,7 +199,7 @@ function SearchPanel({ onNavigate }: { onNavigate: () => void }) {
 
 	return (
 		<>
-			<div className="flex h-12 shrink-0 items-center gap-2.5 border-b border-border px-4 text-muted-foreground">
+			<div className="flex h-12 shrink-0 items-center gap-2.5 border-b border-sc-border px-4 text-sc-muted-foreground">
 				<SearchIcon className="size-4 shrink-0 stroke-[1.5]" />
 				<input
 					ref={inputRef}
@@ -212,7 +212,7 @@ function SearchPanel({ onNavigate }: { onNavigate: () => void }) {
 					aria-expanded
 					aria-controls={listId}
 					aria-activedescendant={results[activeIndex] ? `${listId}-${activeIndex}` : undefined}
-					className="h-full min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
+					className="h-full min-w-0 flex-1 bg-transparent text-sm text-sc-foreground outline-none placeholder:text-sc-muted-foreground"
 				/>
 				<Kbd>Esc</Kbd>
 			</div>
@@ -220,7 +220,7 @@ function SearchPanel({ onNavigate }: { onNavigate: () => void }) {
 			<div className="max-h-[min(420px,60dvh)] overflow-y-auto p-1.5">
 				{results.length > 0 ? (
 					<>
-						{!hasQuery && <div className="px-2.5 pt-1.5 pb-1 text-[11px] font-medium tracking-wide text-muted-foreground uppercase">Pages</div>}
+						{!hasQuery && <div className="px-2.5 pt-1.5 pb-1 text-[11px] font-medium tracking-wide text-sc-muted-foreground uppercase">Pages</div>}
 						<ul ref={listRef} id={listId} role="listbox" aria-label="Results" className="flex flex-col gap-px">
 							{results.map((entry, index) => {
 								const Icon = entry.icon;
@@ -235,26 +235,26 @@ function SearchPanel({ onNavigate }: { onNavigate: () => void }) {
 										aria-selected={isActive}
 										onMouseMove={() => setActiveIndex(index)}
 										onClick={() => open(entry)}
-										className={cx("flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13.5px]", isActive && "bg-foreground/5")}
+										className={cx("flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13.5px]", isActive && "bg-sc-foreground/5")}
 									>
-										<Icon className="size-4 shrink-0 stroke-[1.5] text-muted-foreground" />
+										<Icon className="size-4 shrink-0 stroke-[1.5] text-sc-muted-foreground" />
 										<div className="flex min-w-0 flex-1 flex-col">
 											<span className="truncate">{entry.title}</span>
-											{entry.summary && <span className="truncate text-xs leading-4 text-muted-foreground">{entry.summary}</span>}
+											{entry.summary && <span className="truncate text-xs leading-4 text-sc-muted-foreground">{entry.summary}</span>}
 										</div>
-										<span className="shrink-0 text-xs text-muted-foreground max-sm:hidden">{entry.section}</span>
-										{isActive && <CornerDownLeft className="size-3.5 shrink-0 stroke-[1.5] text-muted-foreground" />}
+										<span className="shrink-0 text-xs text-sc-muted-foreground max-sm:hidden">{entry.section}</span>
+										{isActive && <CornerDownLeft className="size-3.5 shrink-0 stroke-[1.5] text-sc-muted-foreground" />}
 									</li>
 								);
 							})}
 						</ul>
 					</>
 				) : (
-					<p className="px-3 py-8 text-center text-sm text-muted-foreground">No results for “{query.trim()}”.</p>
+					<p className="px-3 py-8 text-center text-sm text-sc-muted-foreground">No results for “{query.trim()}”.</p>
 				)}
 			</div>
 
-			<div className="flex h-9 shrink-0 items-center gap-4 border-t border-border px-4 text-xs text-muted-foreground">
+			<div className="flex h-9 shrink-0 items-center gap-4 border-t border-sc-border px-4 text-xs text-sc-muted-foreground">
 				<span className="inline-flex items-center gap-1.5">
 					<Kbd>↑</Kbd>
 					<Kbd>↓</Kbd> to move
@@ -292,7 +292,7 @@ export function SearchDialog({ isOpen, onClose }: { isOpen: boolean; onClose: ()
 					onClose();
 				}
 			}}
-			className="mx-auto mt-[12vh] w-[min(640px,calc(100vw-2rem))] overflow-hidden rounded-xl border border-border bg-background p-0 font-sans text-foreground shadow-2xl backdrop:bg-black/40 dark:bg-card"
+			className="mx-auto mt-[12vh] w-[min(640px,calc(100vw-2rem))] overflow-hidden rounded-xl border border-sc-border bg-sc-background p-0 font-sans text-sc-foreground shadow-2xl backdrop:bg-black/40 dark:bg-sc-card"
 		>
 			{isOpen && (
 				<div className="flex flex-col">

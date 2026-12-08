@@ -1,6 +1,7 @@
 /**
  * @fileoverview The showcase's own building blocks: pages, anchored headings, links between pages, tags, code, the
- * preview frame and markdown. They use only the semantic utilities every design system has, so the page wears the system it shows.
+ * preview frame and markdown. They use only the showcase's sc-* utilities, bound in showcase.css to the semantic colors every
+ * design system has, so the page wears the system it shows.
  */
 import { Children, Component, isValidElement, useState, type ComponentProps, type CSSProperties, type ErrorInfo, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
@@ -41,9 +42,9 @@ export function AnchorHeading({
 
 	return (
 		<Tag className={cx("group/anchor", className)} style={HEADING_STYLE}>
-			<a href={`#${anchor}`} className="inline-flex items-center gap-2 decoration-border underline-offset-4 hover:underline">
+			<a href={`#${anchor}`} className="inline-flex items-center gap-2 decoration-sc-border underline-offset-4 hover:underline">
 				{children}
-				<Link2 aria-hidden className="size-4 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover/anchor:opacity-100" />
+				<Link2 aria-hidden className="size-4 shrink-0 text-sc-muted-foreground opacity-0 transition-opacity group-hover/anchor:opacity-100" />
 			</a>
 		</Tag>
 	);
@@ -64,11 +65,11 @@ export function Page({
 	return (
 		<article className="flex flex-col gap-12">
 			<header className="flex flex-col gap-3">
-				<span className="text-xs font-medium tracking-wide text-muted-foreground uppercase">{eyebrow}</span>
+				<span className="text-xs font-medium tracking-wide text-sc-muted-foreground uppercase">{eyebrow}</span>
 				<h1 className="text-4xl font-semibold tracking-tight" style={HEADING_STYLE}>
 					{title}
 				</h1>
-				{description && <p className="max-w-[680px] text-[17px] leading-7 text-muted-foreground">{description}</p>}
+				{description && <p className="max-w-[680px] text-[17px] leading-7 text-sc-muted-foreground">{description}</p>}
 			</header>
 			{children}
 		</article>
@@ -92,7 +93,7 @@ export function Subsection({
 				<AnchorHeading anchor={id} level={3} className="text-xl font-semibold tracking-tight">
 					{title}
 				</AnchorHeading>
-				{description && <p className="max-w-[680px] text-sm leading-6 text-muted-foreground">{description}</p>}
+				{description && <p className="max-w-[680px] text-sm leading-6 text-sc-muted-foreground">{description}</p>}
 			</div>
 			{children}
 		</div>
@@ -101,12 +102,12 @@ export function Subsection({
 
 /** Where a part of the page comes from in the package. */
 export function SourcePath({ path }: { path: string }) {
-	return <code className="w-fit font-mono text-xs text-muted-foreground">{path}</code>;
+	return <code className="w-fit font-mono text-xs text-sc-muted-foreground">{path}</code>;
 }
 
 export function Code({ children }: { children: ReactNode }) {
 	return (
-		<code className="w-fit justify-self-start rounded-md border border-border bg-muted/60 px-1.5 py-px font-mono text-[12px] text-foreground">
+		<code className="w-fit justify-self-start rounded-md border border-sc-border bg-sc-muted/60 px-1.5 py-px font-mono text-[12px] text-sc-foreground">
 			{children}
 		</code>
 	);
@@ -117,9 +118,9 @@ export function Tag({ tone = "neutral", children }: { tone?: "neutral" | "primar
 		<span
 			className={cx(
 				"inline-flex h-6 w-fit items-center rounded-md px-2 text-xs font-medium",
-				tone === "neutral" && "bg-muted text-muted-foreground",
-				tone === "primary" && "bg-primary/10 text-primary",
-				tone === "destructive" && "bg-destructive/10 text-destructive",
+				tone === "neutral" && "bg-sc-muted text-sc-muted-foreground",
+				tone === "primary" && "bg-sc-primary/10 text-sc-primary",
+				tone === "destructive" && "bg-sc-destructive/10 text-sc-destructive",
 			)}
 		>
 			{children}
@@ -128,12 +129,12 @@ export function Tag({ tone = "neutral", children }: { tone?: "neutral" | "primar
 }
 
 export function EmptyNote({ children }: { children: ReactNode }) {
-	return <p className="rounded-xl border border-dashed border-border p-6 text-sm leading-6 text-muted-foreground">{children}</p>;
+	return <p className="rounded-xl border border-dashed border-sc-border p-6 text-sm leading-6 text-sc-muted-foreground">{children}</p>;
 }
 
 /** A bordered surface for tables and token lists. */
 export function Panel({ className, children }: { className?: string; children: ReactNode }) {
-	return <div className={cx("rounded-xl border border-border bg-background", className)}>{children}</div>;
+	return <div className={cx("rounded-xl border border-sc-border bg-sc-background", className)}>{children}</div>;
 }
 
 function CopyButton({ text }: { text: string }) {
@@ -154,7 +155,7 @@ function CopyButton({ text }: { text: string }) {
 			type="button"
 			aria-label="Copy code"
 			onClick={copy}
-			className="grid size-7 place-items-center rounded-md text-muted-foreground hover:bg-foreground/5 hover:text-foreground"
+			className="grid size-7 place-items-center rounded-md text-sc-muted-foreground hover:bg-sc-foreground/5 hover:text-sc-foreground"
 		>
 			{isCopied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
 		</button>
@@ -189,16 +190,16 @@ export function ExampleFrame({
 	return (
 		<div className="flex flex-col gap-2">
 			{title && <h4 className="text-sm font-semibold">{title}</h4>}
-			<div className="overflow-hidden rounded-xl border border-border bg-background">
-				<div className={cx("p-8 text-foreground", LAYOUT_CLASSES[layout] ?? LAYOUT_CLASSES.row)}>
+			<div className="overflow-hidden rounded-xl border border-sc-border bg-sc-background">
+				<div className={cx("p-8 text-sc-foreground", LAYOUT_CLASSES[layout] ?? LAYOUT_CLASSES.row)}>
 					<PreviewBoundary name={name}>{children}</PreviewBoundary>
 				</div>
-				<div className="flex h-10 items-center justify-between border-t border-border px-2">
+				<div className="flex h-10 items-center justify-between border-t border-sc-border px-2">
 					<button
 						type="button"
 						onClick={() => setIsCodeShown((value) => !value)}
 						aria-expanded={isCodeShown}
-						className="flex h-7 items-center gap-1.5 rounded-md px-2 text-xs font-medium text-muted-foreground hover:bg-foreground/5 hover:text-foreground"
+						className="flex h-7 items-center gap-1.5 rounded-md px-2 text-xs font-medium text-sc-muted-foreground hover:bg-sc-foreground/5 hover:text-sc-foreground"
 					>
 						<Code2 className="size-3.5" />
 						{isCodeShown ? "Hide code" : "Show code"}
@@ -206,7 +207,7 @@ export function ExampleFrame({
 					<CopyButton text={source} />
 				</div>
 				{isCodeShown && (
-					<CodeBlock code={source} language="tsx" className="max-h-[28rem] overflow-auto border-t border-border bg-muted/40 px-4 py-3 font-mono text-xs leading-5 text-foreground" />
+					<CodeBlock code={source} language="tsx" className="max-h-[28rem] overflow-auto border-t border-sc-border bg-sc-muted/40 px-4 py-3 font-mono text-xs leading-5 text-sc-foreground" />
 				)}
 			</div>
 		</div>
@@ -285,8 +286,8 @@ export class PreviewBoundary extends Component<{ name: string; children: ReactNo
 		if (this.state.error) {
 			return (
 				<div className="flex flex-col gap-1 text-sm">
-					<p className="font-medium text-destructive">The preview of {this.props.name} failed.</p>
-					<p className="font-mono text-xs text-muted-foreground">{this.state.error.message}</p>
+					<p className="font-medium text-sc-destructive">The preview of {this.props.name} failed.</p>
+					<p className="font-mono text-xs text-sc-muted-foreground">{this.state.error.message}</p>
 				</div>
 			);
 		}

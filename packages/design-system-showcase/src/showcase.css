@@ -5,6 +5,22 @@
 @import "tailwindcss/theme.css" layer(theme);
 @import "tailwindcss/utilities.css" layer(utilities);
 @import "../../design-system/tokens.css";
+/* Again after the tokens: a library's theme may clear whole scales the chrome uses, and defaults only fill what it left out. */
+@import "tailwindcss/theme.css" layer(theme);
+
+/* The chrome's own names for the semantic colors: a library that owns the look may give bg-muted and the like other meanings. */
+@theme inline {
+  --color-sc-background: var(--background);
+  --color-sc-border: var(--border);
+  --color-sc-card: var(--card);
+  --color-sc-destructive: var(--destructive);
+  --color-sc-foreground: var(--foreground);
+  --color-sc-muted: var(--muted);
+  --color-sc-muted-foreground: var(--muted-foreground);
+  --color-sc-primary: var(--primary);
+  --color-sc-primary-foreground: var(--primary-foreground);
+  --color-sc-ring: var(--ring);
+}
 
 @source "./";
 @source "../../design-system/src";
@@ -15,7 +31,7 @@
 /* Markdown from docs/ and the components' READMEs. */
 @layer components {
   .ds-prose {
-    @apply flex max-w-[720px] flex-col gap-4 text-[15px] leading-7 text-foreground;
+    @apply flex max-w-[720px] flex-col gap-4 text-[15px] leading-7 text-sc-foreground;
   }
   .ds-prose h1 {
     @apply text-2xl font-semibold tracking-tight;
@@ -34,19 +50,19 @@
   }
   .ds-prose p,
   .ds-prose li {
-    @apply text-foreground/90;
+    @apply text-sc-foreground/90;
   }
   .ds-prose ul {
-    @apply flex list-disc flex-col gap-1.5 pl-5 marker:text-muted-foreground;
+    @apply flex list-disc flex-col gap-1.5 pl-5 marker:text-sc-muted-foreground;
   }
   .ds-prose ol {
-    @apply flex list-decimal flex-col gap-1.5 pl-5 marker:text-muted-foreground;
+    @apply flex list-decimal flex-col gap-1.5 pl-5 marker:text-sc-muted-foreground;
   }
   .ds-prose strong {
-    @apply font-semibold text-foreground;
+    @apply font-semibold text-sc-foreground;
   }
   .ds-prose a {
-    @apply font-medium underline decoration-border underline-offset-4 hover:decoration-foreground;
+    @apply font-medium underline decoration-sc-border underline-offset-4 hover:decoration-sc-foreground;
   }
   .ds-prose h2 a,
   .ds-prose h3 a,
@@ -54,28 +70,28 @@
     @apply no-underline hover:underline;
   }
   .ds-prose code {
-    @apply rounded-md border border-border bg-muted/60 px-1.5 py-px font-mono text-[12.5px];
+    @apply rounded-md border border-sc-border bg-sc-muted/60 px-1.5 py-px font-mono text-[12.5px];
   }
   .ds-prose pre {
-    @apply overflow-x-auto rounded-xl border border-border bg-muted/40 p-4 font-mono text-xs leading-5;
+    @apply overflow-x-auto rounded-xl border border-sc-border bg-sc-muted/40 p-4 font-mono text-xs leading-5;
   }
   .ds-prose pre code {
     @apply border-0 bg-transparent p-0;
   }
   .ds-prose blockquote {
-    @apply border-l-2 border-border pl-4 text-muted-foreground;
+    @apply border-l-2 border-sc-border pl-4 text-sc-muted-foreground;
   }
   .ds-prose table {
     @apply w-full border-collapse overflow-hidden rounded-xl text-left text-sm;
   }
   .ds-prose th {
-    @apply border-b border-border px-3 py-2 text-xs font-medium text-muted-foreground;
+    @apply border-b border-sc-border px-3 py-2 text-xs font-medium text-sc-muted-foreground;
   }
   .ds-prose td {
-    @apply border-b border-border px-3 py-2.5 align-top leading-6;
+    @apply border-b border-sc-border px-3 py-2.5 align-top leading-6;
   }
   .ds-prose hr {
-    @apply border-border;
+    @apply border-sc-border;
   }
 }
 

@@ -62,21 +62,21 @@ export function OverviewPage() {
 	return (
 		<article className="flex flex-col gap-10">
 			<header className="flex flex-col gap-3">
-				<span className="text-xs font-medium tracking-wide text-muted-foreground uppercase">Design system</span>
+				<span className="text-xs font-medium tracking-wide text-sc-muted-foreground uppercase">Design system</span>
 				<h1 className="text-4xl font-semibold tracking-tight" style={HEADING_STYLE}>
 					{designSystem.name}
 				</h1>
-				<p className="max-w-[680px] text-[17px] leading-7 text-muted-foreground">{designSystem.description}</p>
+				<p className="max-w-[680px] text-[17px] leading-7 text-sc-muted-foreground">{designSystem.description}</p>
 				<dl className="mt-2 flex flex-wrap gap-x-6 gap-y-2 text-sm">
 					<div className="flex gap-1.5">
-						<dt className="text-muted-foreground">Package</dt>
+						<dt className="text-sc-muted-foreground">Package</dt>
 						<dd className="font-mono text-[13px]">@major/design-system</dd>
 					</div>
 					<div className="flex gap-1.5">
-						<dt className="text-muted-foreground">Built on</dt>
+						<dt className="text-sc-muted-foreground">Built on</dt>
 						<dd className="font-medium">
 							{library ? (
-								<a href={library.docs} target="_blank" rel="noreferrer" className="underline decoration-border underline-offset-4 hover:decoration-foreground">
+								<a href={library.docs} target="_blank" rel="noreferrer" className="underline decoration-sc-border underline-offset-4 hover:decoration-sc-foreground">
 									{library.name}
 									{library.version && ` ${library.version}`}
 								</a>
@@ -86,14 +86,14 @@ export function OverviewPage() {
 						</dd>
 					</div>
 					<div className="flex gap-1.5">
-						<dt className="text-muted-foreground">Fonts</dt>
+						<dt className="text-sc-muted-foreground">Fonts</dt>
 						<dd className="font-medium">{fonts.join(", ")}</dd>
 					</div>
 				</dl>
 			</header>
 
 			{library && (
-				<p className="rounded-xl border border-border bg-muted/40 px-5 py-4 text-sm leading-6">
+				<p className="rounded-xl border border-sc-border bg-sc-muted/40 px-5 py-4 text-sm leading-6">
 					Built on <span className="font-medium">{library.name}</span>
 					{library.version && ` ${library.version}`}. The package re-exports all of it, styled with this system&apos;s tokens: apps
 					import it from <span className="font-mono text-[13px]">@major/design-system</span>, never from {library.name}. Components lists
@@ -113,7 +113,7 @@ export function OverviewPage() {
 
 			{Cover && (
 				<div className="flex flex-col gap-2">
-					<div className="overflow-hidden rounded-xl border border-border bg-background text-foreground">
+					<div className="overflow-hidden rounded-xl border border-sc-border bg-sc-background text-sc-foreground">
 						<PreviewBoundary name="the cover">
 							<Cover />
 						</PreviewBoundary>
@@ -127,14 +127,14 @@ export function OverviewPage() {
 					<PageLink
 						key={card.page}
 						page={card.page}
-						className="group/card flex flex-col gap-1.5 rounded-xl border border-border bg-background p-4 transition-shadow hover:shadow-md"
+						className="group/card flex flex-col gap-1.5 rounded-xl border border-sc-border bg-sc-background p-4 transition-shadow hover:shadow-md"
 					>
 						<span className="flex items-center gap-2 text-sm font-semibold">
-							<card.icon className="size-4 text-muted-foreground" />
+							<card.icon className="size-4 text-sc-muted-foreground" />
 							{card.title}
-							<ArrowRight className="ml-auto size-4 text-muted-foreground transition-transform group-hover/card:translate-x-0.5" />
+							<ArrowRight className="ml-auto size-4 text-sc-muted-foreground transition-transform group-hover/card:translate-x-0.5" />
 						</span>
-						<span className="line-clamp-2 text-sm leading-6 text-muted-foreground">{card.description}</span>
+						<span className="line-clamp-2 text-sm leading-6 text-sc-muted-foreground">{card.description}</span>
 					</PageLink>
 				))}
 			</nav>

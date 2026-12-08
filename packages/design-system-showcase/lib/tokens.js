@@ -1,7 +1,8 @@
 // @ts-check
 /**
  * @fileoverview Turns a design system's design-system.json into its tokens.css: font loading, the CSS
- * variables for light and dark, and the Tailwind theme and utilities they map to.
+ * variables for light and dark, and the Tailwind theme and utilities they map to. A system whose library owns
+ * the look ("theming": "library") gets the library's stylesheet instead of a Tailwind theme of its own.
  */
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -55,6 +56,12 @@ export function listTokenProblems(system) {
 	const problems = [];
 	const semantic = system.color?.semantic ?? {};
 	const primitives = system.color?.primitives ?? {};
+	const library = system.external?.library;
+	const isLibraryTheming = system.external?.theming === "library";
+
+	if (isLibraryTheming && !system.external?.stylesheet?.startsWith(`${library}/`)) {
+		problems.push(`external.stylesheet must name the stylesheet of ${library ?? "external.library"} that brings its look, as in "${library ?? "<library>"}/styles.css"`);
+	}
 
 	for (const name of REQUIRED_COLORS) {
 		if (!semantic[name]) {
@@ -69,10 +76,12 @@ export function listTokenProblems(system) {
 	}
 
 	for (const [name, value] of Object.entries(semantic)) {
-		for (const themeValue of Object.values(toThemes(value))) {
+		for (const themeValue of new Set(Object.values(toThemes(value)))) {
 			const ref = PRIMITIVE_REF.exec(themeValue);
 
-			if (ref && !primitives[ref[1]]?.[ref[2]]) {
+			if (ref && isLibraryTheming) {
+				problems.push(`color.semantic.${name} refers to ${themeValue}, but a library that owns the look gets no primitives in tokens.css: use the library's variable, var(--…)`);
+			} else if (ref && !primitives[ref[1]]?.[ref[2]]) {
 				problems.push(`color.semantic.${name} refers to ${themeValue}, which is not in color.primitives`);
 			}
 		}
@@ -183,11 +192,14 @@ export async function generateTokensCss(system) {
 	const fonts = Object.entries(system.typography?.fonts ?? {});
 	const loaded = await Promise.all(fonts.map(([, font]) => loadFont(font)));
 	const semantic = Object.entries(system.color?.semantic ?? {});
+	const isLibraryTheming = system.external?.theming === "library";
+	// A token written as var(--<its own name>) is the library's own variable, which tokens.css leaves to the library.
+	const declared = semantic.filter(([name, value]) => !Object.values(toThemes(value)).includes(`var(--${name})`));
 
 	/** @type {Array<[string, string | number]>} */
-	const light = semantic.map(([name, value]) => [`--${name}`, toColorValue(toThemes(value).light)]);
+	const light = declared.map(([name, value]) => [`--${name}`, toColorValue(toThemes(value).light)]);
 	/** @type {Array<[string, string | number]>} */
-	const dark = semantic.map(([name, value]) => [`--${name}`, toColorValue(toThemes(value).dark)]);
+	const dark = declared.map(([name, value]) => [`--${name}`, toColorValue(toThemes(value).dark)]);
 
 	/** @type {Array<[string, string | number]>} */
 	const plainVariables = [
@@ -236,15 +248,17 @@ export async function generateTokensCss(system) {
 		].join("\n"),
 	);
 
+	const imports = [...(isLibraryTheming ? [`@import "${system.external?.stylesheet}";`] : []), ...loaded.flatMap((font) => font.imports)];
+	// A library that owns the look brings its own Tailwind theme; utilities of ours would collide with its names.
+	const tailwindTheme = isLibraryTheming ? [] : [block("@theme inline", mappedColors), block("@theme static", theme), styles.join("\n\n")];
+
 	const sections = [
 		HEADER,
-		loaded.flatMap((font) => font.imports).join("\n"),
+		imports.join("\n"),
 		loaded.flatMap((font) => font.faces).join("\n\n"),
 		block(":root", [...light, ...plainVariables]),
 		block(".dark", dark),
-		block("@theme inline", mappedColors),
-		block("@theme static", theme),
-		styles.join("\n\n"),
+		...tailwindTheme,
 	];
 
 	return `${sections.filter(Boolean).join("\n\n")}\n`;

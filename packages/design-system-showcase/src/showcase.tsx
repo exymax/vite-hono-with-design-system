@@ -85,7 +85,7 @@ export function Showcase({ page }: { page: string }) {
 	}, [current, found?.title]);
 
 	return (
-		<div className="flex h-dvh flex-col gap-1 bg-muted p-1 font-sans text-foreground md:flex-row dark:bg-background">
+		<div className="flex h-dvh flex-col gap-1 bg-sc-muted p-1 font-sans text-sc-foreground md:flex-row dark:bg-sc-background">
 			<header className="flex h-12 shrink-0 items-center gap-1 px-2 md:hidden">
 				<span className="mr-auto truncate text-sm font-semibold" style={HEADING_STYLE}>
 					{designSystem.name}
@@ -97,7 +97,7 @@ export function Showcase({ page }: { page: string }) {
 					aria-label={isMenuOpen ? "Close menu" : "Open menu"}
 					aria-expanded={isMenuOpen}
 					onClick={() => setMenuOpenOn(isMenuOpen ? undefined : current)}
-					className="grid size-8 place-items-center rounded-lg text-muted-foreground hover:bg-foreground/5 hover:text-foreground"
+					className="grid size-8 place-items-center rounded-lg text-sc-muted-foreground hover:bg-sc-foreground/5 hover:text-sc-foreground"
 				>
 					{isMenuOpen ? <X className="size-4" /> : <Menu className="size-4" />}
 				</button>
@@ -110,7 +110,7 @@ export function Showcase({ page }: { page: string }) {
 			<main
 				ref={panelRef}
 				className={cx(
-					"min-h-0 min-w-0 flex-1 scroll-smooth overflow-y-auto rounded-xl border border-border bg-background shadow-sm dark:bg-card",
+					"min-h-0 min-w-0 flex-1 scroll-smooth overflow-y-auto rounded-xl border border-sc-border bg-sc-background shadow-sm dark:bg-sc-card",
 					isMenuOpen && "max-md:hidden",
 				)}
 			>
@@ -119,9 +119,9 @@ export function Showcase({ page }: { page: string }) {
 						found.content
 					) : (
 						<Page eyebrow="Not found" title="Page not found">
-							<p className="text-[15px] leading-7 text-muted-foreground">
+							<p className="text-[15px] leading-7 text-sc-muted-foreground">
 								Nothing in this design system lives at this address.{" "}
-								<PageLink page="" className="font-medium text-foreground underline underline-offset-4">
+								<PageLink page="" className="font-medium text-sc-foreground underline underline-offset-4">
 									Go to the overview
 								</PageLink>
 								.

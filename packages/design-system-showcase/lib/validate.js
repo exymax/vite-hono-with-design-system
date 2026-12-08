@@ -17,6 +17,8 @@ const COMPONENT_EXPORT = /export \* from "\.\/components\/([\w-]+)\/[\w.-]+";/g;
 const CLIENT_DIRECTIVE = /^\s*["']use client["']/;
 const NEXT_IMPORT = /from\s+["']next\/|import\(\s*["']next\//;
 const VITE_ENV = /import\.meta\.env/;
+const VARIABLE_DEFINITION = /(--[\w-]+)\s*:/g;
+const VARIABLE_REFERENCE = /var\(\s*(--[\w-]+)/g;
 
 /**
  * @param {string} dir
@@ -30,6 +32,54 @@ async function listFiles(dir) {
 	const entries = await readdir(dir, { withFileTypes: true, recursive: true });
 
 	return entries.filter((entry) => entry.isFile()).map((entry) => join(entry.parentPath, entry.name));
+}
+
+/**
+ * A library that owns the look is described by tokens written as its variables, var(--…). Lists the references that
+ * neither the library's CSS nor another token defines, so a typo fails here instead of rendering nothing.
+ * @param {string} packageDir
+ * @param {import("./types").DesignSystem} system
+ * @param {string} library
+ * @returns {Promise<string[]>}
+ */
+async function listUnknownVariables(packageDir, system, library) {
+	const libraryDir = join(packageDir, "node_modules", library);
+
+	if (!existsSync(libraryDir)) {
+		return [`${library} isn't installed: run pnpm install, then validate again`];
+	}
+
+	const defined = new Set();
+	const stylesheets = (await listFiles(libraryDir)).filter((file) => file.endsWith(".css") && !relative(libraryDir, file).includes("node_modules"));
+
+	for (const file of stylesheets) {
+		for (const match of (await readFile(file, "utf8")).matchAll(VARIABLE_DEFINITION)) {
+			defined.add(match[1]);
+		}
+	}
+
+	const semantic = Object.entries(system.color?.semantic ?? {});
+	// external.cssVariables may point at the tokens themselves; every other group describes the library.
+	const otherGroups = Object.entries(system).filter(([group]) => group !== "external" && group !== "color");
+	/** @type {Array<[string, string, string | undefined]>} where, the JSON it holds, and the token it may not refer to itself through */
+	const sources = [
+		...semantic.map(([name, value]) => /** @type {[string, string, string]} */ ([`color.semantic.${name}`, JSON.stringify(value), name])),
+		["color.primitives", JSON.stringify(system.color?.primitives ?? {}), undefined],
+		...otherGroups.map(([group, value]) => /** @type {[string, string, undefined]} */ ([group, JSON.stringify(value), undefined])),
+	];
+	const problems = [];
+
+	for (const [where, json, ownName] of sources) {
+		for (const [, variable] of json.matchAll(VARIABLE_REFERENCE)) {
+			const isOtherToken = semantic.some(([name]) => name !== ownName && variable === `--${name}`);
+
+			if (!defined.has(variable) && !isOtherToken) {
+				problems.push(`design-system.json: ${where} refers to var(${variable}), which neither ${library}'s CSS nor another token defines`);
+			}
+		}
+	}
+
+	return problems;
 }
 
 /**
@@ -83,9 +133,22 @@ export async function validateDesignSystem(packageDir) {
 		}
 
 		const library = system.external?.library;
+		const theming = system.external?.theming;
 
 		if (library && !packageJson.dependencies?.[library]) {
 			problems.push(`design-system.json names ${library} as the external library, but package.json doesn't depend on it`);
+		}
+
+		if (theming !== undefined && theming !== "tokens" && theming !== "library") {
+			problems.push(`design-system.json: external.theming must be "tokens" or "library", not "${theming}"`);
+		} else if (library && theming === "library") {
+			if (existsSync(path("src/theme.ts"))) {
+				problems.push(`src/theme.ts restyles ${library}, but "theming": "library" says its look is fixed: delete it, or set "theming": "tokens"`);
+			}
+
+			problems.push(...(await listUnknownVariables(packageDir, system, library)));
+		} else if (library && !existsSync(path("src/theme.ts")) && Object.keys(system.external?.cssVariables ?? {}).length === 0) {
+			problems.push(`The tokens drive ${library}, so map them onto it in src/theme.ts or external.cssVariables; if its look is fixed instead, set "external.theming": "library"`);
 		}
 	}
 

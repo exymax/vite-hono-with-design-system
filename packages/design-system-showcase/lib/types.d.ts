@@ -66,6 +66,13 @@ export interface DesignSystem {
 	external?: {
 		library?: string;
 		docs?: string;
+		/**
+		 * Who owns the look. "tokens" (the default): the tokens drive the library, through src/theme.ts or cssVariables.
+		 * "library": the library's look is fixed; the tokens only describe it, and tokens.css adds nothing to Tailwind's theme.
+		 */
+		theming?: "tokens" | "library";
+		/** For "library": the library's stylesheet that brings its look, imported as it ships ("@major-tech/ui/tailwind.css"). */
+		stylesheet?: string;
 		cssVariables?: Record<string, string>;
 	};
 }

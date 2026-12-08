@@ -94,9 +94,9 @@ export function buildNav(): NavSection[] {
 	];
 }
 
-const ROW = "flex h-8 w-full min-w-0 items-center gap-2.5 rounded-lg px-2 text-left text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring [&>svg]:size-[18px] [&>svg]:shrink-0 [&>svg]:stroke-[1.5]";
-const ROW_IDLE = "text-foreground/80 hover:bg-foreground/5 [&>svg]:text-muted-foreground";
-const ROW_SELECTED = "bg-background font-medium text-foreground shadow-sm ring-1 ring-border ring-inset dark:bg-card [&>svg]:text-foreground";
+const ROW = "flex h-8 w-full min-w-0 items-center gap-2.5 rounded-lg px-2 text-left text-sm outline-none transition-colors focus-visible:ring-2 focus-visible:ring-sc-ring [&>svg]:size-[18px] [&>svg]:shrink-0 [&>svg]:stroke-[1.5]";
+const ROW_IDLE = "text-sc-foreground/80 hover:bg-sc-foreground/5 [&>svg]:text-sc-muted-foreground";
+const ROW_SELECTED = "bg-sc-background font-medium text-sc-foreground shadow-sm ring-1 ring-sc-border ring-inset dark:bg-sc-card [&>svg]:text-sc-foreground";
 
 function Row({ entry, isSelected }: { entry: NavLeaf; isSelected: boolean }) {
 	const Icon = entry.icon ?? FileText;
@@ -113,8 +113,8 @@ function Row({ entry, isSelected }: { entry: NavLeaf; isSelected: boolean }) {
 function SubRow({ entry, isSelected, isLast }: { entry: NavLeaf; isSelected: boolean; isLast: boolean }) {
 	return (
 		<li className="relative">
-			<span aria-hidden className="pointer-events-none absolute -top-1 left-2.5 h-[calc(50%+0.25rem)] w-2.5 rounded-bl-md border-b border-l border-foreground/20" />
-			{!isLast && <span aria-hidden className="pointer-events-none absolute top-1/2 -bottom-0.5 left-2.5 border-l border-foreground/20" />}
+			<span aria-hidden className="pointer-events-none absolute -top-1 left-2.5 h-[calc(50%+0.25rem)] w-2.5 rounded-bl-md border-b border-l border-sc-foreground/20" />
+			{!isLast && <span aria-hidden className="pointer-events-none absolute top-1/2 -bottom-0.5 left-2.5 border-l border-sc-foreground/20" />}
 			<PageLink page={entry.page} className={cx(ROW, "h-7 pl-7 text-[13px]", isSelected ? ROW_SELECTED : ROW_IDLE)}>
 				<span className="truncate">{entry.label}</span>
 			</PageLink>
@@ -135,11 +135,11 @@ function Group({ entry, current, isOpen, onOpenChange }: { entry: NavParent; cur
 	};
 
 	return (
-		<div className={cx("flex flex-col rounded-lg transition-colors", isOpen && "bg-foreground/[0.04]")}>
+		<div className={cx("flex flex-col rounded-lg transition-colors", isOpen && "bg-sc-foreground/[0.04]")}>
 			<PageLink page={entry.children[0].page} aria-expanded={isOpen} onClick={onClick} className={cx(ROW, ROW_IDLE)}>
 				<Icon />
 				<span className="truncate">{entry.label}</span>
-				{isOpen ? <ChevronDown className="ml-auto size-4! text-muted-foreground" /> : <ChevronRight className="ml-auto size-4! text-muted-foreground" />}
+				{isOpen ? <ChevronDown className="ml-auto size-4! text-sc-muted-foreground" /> : <ChevronRight className="ml-auto size-4! text-sc-muted-foreground" />}
 			</PageLink>
 			{isOpen && (
 				<ul className="flex flex-col gap-px px-1 pt-px pb-1">
@@ -160,7 +160,7 @@ function Brand() {
 			{mark ? (
 				<img src={mark.url} alt="" className="size-7 shrink-0 object-contain" />
 			) : (
-				<span className="grid size-7 shrink-0 place-items-center rounded-lg bg-primary text-sm font-semibold text-primary-foreground" style={HEADING_STYLE}>
+				<span className="grid size-7 shrink-0 place-items-center rounded-lg bg-sc-primary text-sm font-semibold text-sc-primary-foreground" style={HEADING_STYLE}>
 					{designSystem.name.charAt(0)}
 				</span>
 			)}
@@ -168,7 +168,7 @@ function Brand() {
 				<span className="truncate text-sm font-semibold" style={HEADING_STYLE}>
 					{designSystem.name}
 				</span>
-				<span className="truncate text-xs text-muted-foreground">Design system</span>
+				<span className="truncate text-xs text-sc-muted-foreground">Design system</span>
 			</div>
 		</div>
 	);
@@ -180,7 +180,7 @@ export function ThemeToggle({ theme, onChange }: { theme: "light" | "dark"; onCh
 			type="button"
 			aria-label={theme === "dark" ? "Switch to light" : "Switch to dark"}
 			onClick={() => onChange(theme === "dark" ? "light" : "dark")}
-			className="grid size-8 place-items-center rounded-lg text-muted-foreground hover:bg-foreground/5 hover:text-foreground"
+			className="grid size-8 place-items-center rounded-lg text-sc-muted-foreground hover:bg-sc-foreground/5 hover:text-sc-foreground"
 		>
 			{theme === "dark" ? <Sun className="size-4" /> : <Moon className="size-4" />}
 		</button>
@@ -236,7 +236,7 @@ export function Sidebar({
 			<nav className="min-h-0 flex-1 overflow-y-auto pb-4">
 				{nav.map((section, index) => (
 					<div key={section.title ?? index} className="flex flex-col gap-px pb-4">
-						{section.title && <span className="flex h-8 items-center px-2 text-[13px] text-muted-foreground">{section.title}</span>}
+						{section.title && <span className="flex h-8 items-center px-2 text-[13px] text-sc-muted-foreground">{section.title}</span>}
 						{section.entries.map((entry) =>
 							isParent(entry) ? (
 								<Group
@@ -253,8 +253,8 @@ export function Sidebar({
 					</div>
 				))}
 			</nav>
-			<div className="flex h-12 shrink-0 items-center justify-between border-t border-border px-2">
-				<span className="truncate font-mono text-xs text-muted-foreground">@major/design-system</span>
+			<div className="flex h-12 shrink-0 items-center justify-between border-t border-sc-border px-2">
+				<span className="truncate font-mono text-xs text-sc-muted-foreground">@major/design-system</span>
 				<ThemeToggle theme={theme} onChange={onThemeChange} />
 			</div>
 		</>

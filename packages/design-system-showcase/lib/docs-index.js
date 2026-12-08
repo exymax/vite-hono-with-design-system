@@ -46,6 +46,7 @@ export async function generateDocsIndex(packageDir) {
 	const packageJson = JSON.parse(await readFile(path("package.json"), "utf8"));
 	const library = system.external?.library;
 	const libraryVersion = library ? packageJson.dependencies?.[library]?.replace(/^[\^~]/, "") : undefined;
+	const isLibraryTheming = Boolean(library) && system.external?.theming === "library";
 
 	const docFolders = (await listEntries(path("docs")))
 		.filter((entry) => entry.isDirectory())
@@ -111,7 +112,7 @@ export async function generateDocsIndex(packageDir) {
 	const startHere = [
 		hasDocs("introduction") && "- **What the system is:** `docs/introduction/`.",
 		`- **Building a screen:** ${hasDocs("guidelines") ? "`docs/guidelines/`, then " : ""}the README of each component you use and the examples it places.`,
-		`- **Colors, type, spacing, radius, elevation, motion:** ${hasDocs("foundations") ? "`docs/foundations/` for how to use them, " : ""}\`design-system.json\` for the values. Style only with the utilities in the \`@theme\` block of \`tokens.css\`.`,
+		`- **Colors, type, spacing, radius, elevation, motion:** ${hasDocs("foundations") ? "`docs/foundations/` for how to use them, " : ""}\`design-system.json\` for the values. ${isLibraryTheming ? `Style only with ${library}'s own utilities and variables, as its docs name them: its look is fixed, and the tokens describe it without changing it.` : "Style only with the utilities in the `@theme` block of `tokens.css`."}`,
 		(hasLogo || assetLines.length > 0) && "- **The logo and brand assets:** Brand, below.",
 	].filter(Boolean);
 
@@ -119,7 +120,7 @@ export async function generateDocsIndex(packageDir) {
 		? [
 				`## Built on ${library}${libraryVersion ? ` ${libraryVersion}` : ""}`,
 				"",
-				`The package re-exports \`${library}\`: import it from \`@major/design-system\`, never from \`${library}\`. The components below have a README and examples. For any other ${library} component, read ${system.external?.docs ?? "the library's docs"}${libraryVersion ? ` for version ${libraryVersion}` : ""}, and style it only through ${existsSync(path("src/theme.ts")) ? "`src/theme.ts`" : "the tokens"}.`,
+				`The package re-exports \`${library}\`: import it from \`@major/design-system\`, never from \`${library}\`. The components below have a README and examples. For any other ${library} component, read ${system.external?.docs ?? "the library's docs"}${libraryVersion ? ` for version ${libraryVersion}` : ""}, and ${isLibraryTheming ? "use it as those docs say, without restyling it" : `style it only through ${existsSync(path("src/theme.ts")) ? "`src/theme.ts`" : "the tokens"}`}.`,
 				"",
 			]
 		: [];

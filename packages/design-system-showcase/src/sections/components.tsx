@@ -18,9 +18,9 @@ function PropsTable({ part }: { part: ComponentProps }) {
 	return (
 		<div className="flex flex-col gap-2">
 			<span className="font-mono text-[13px] font-medium">{part.name}</span>
-			<div className="overflow-x-auto rounded-xl border border-border bg-background">
+			<div className="overflow-x-auto rounded-xl border border-sc-border bg-sc-background">
 				<table className="w-full table-fixed text-left text-xs">
-					<thead className="border-b border-border text-muted-foreground">
+					<thead className="border-b border-sc-border text-sc-muted-foreground">
 						<tr>
 							<th className="w-1/4 px-4 py-2.5 font-medium">Prop</th>
 							<th className="w-1/2 px-4 py-2.5 font-medium">Type</th>
@@ -29,16 +29,16 @@ function PropsTable({ part }: { part: ComponentProps }) {
 					</thead>
 					<tbody>
 						{part.props.map((prop) => (
-							<tr key={prop.name} className="border-b border-border align-top last:border-b-0">
+							<tr key={prop.name} className="border-b border-sc-border align-top last:border-b-0">
 								<td className="px-4 py-2.5 font-mono font-medium break-words">
 									{prop.name}
-									{prop.required && <span className="text-destructive">*</span>}
+									{prop.required && <span className="text-sc-destructive">*</span>}
 								</td>
-								<td className="px-4 py-2.5 font-mono break-words text-muted-foreground">
+								<td className="px-4 py-2.5 font-mono break-words text-sc-muted-foreground">
 									{prop.values ? prop.values.join(" | ") : prop.type}
-									{prop.description && <p className="mt-1 font-sans leading-5 text-foreground">{prop.description}</p>}
+									{prop.description && <p className="mt-1 font-sans leading-5 text-sc-foreground">{prop.description}</p>}
 								</td>
-								<td className="px-4 py-2.5 font-mono break-words text-muted-foreground">{prop.defaultValue ?? "—"}</td>
+								<td className="px-4 py-2.5 font-mono break-words text-sc-muted-foreground">{prop.defaultValue ?? "—"}</td>
 							</tr>
 						))}
 					</tbody>
@@ -55,7 +55,7 @@ function ComponentApi({ component }: { component: ComponentEntry }) {
 
 	if (parts.length === 0) {
 		return component.library ? (
-			<p className="text-sm text-muted-foreground">
+			<p className="text-sm text-sc-muted-foreground">
 				{component.library} doesn't export <Code>{component.name}</Code>, or the package doesn't re-export it.
 			</p>
 		) : null;
@@ -67,7 +67,7 @@ function ComponentApi({ component }: { component: ComponentEntry }) {
 				<PropsTable key={part.name} part={part} />
 			))}
 			{htmlOnly.length > 0 && (
-				<p className="text-xs leading-5 text-muted-foreground">
+				<p className="text-xs leading-5 text-sc-muted-foreground">
 					{withProps.length > 0 ? "Also exports " : "Exports "}
 					{htmlOnly.map((part, index) => (
 						<span key={part.name}>
@@ -79,7 +79,7 @@ function ComponentApi({ component }: { component: ComponentEntry }) {
 				</p>
 			)}
 			{sharedProps > 0 && (
-				<p className="text-xs leading-5 text-muted-foreground">
+				<p className="text-xs leading-5 text-sc-muted-foreground">
 					Also takes {sharedProps} props every {component.library} component takes: style props, className and the like.
 				</p>
 			)}
@@ -111,7 +111,7 @@ function Readme({ component, readme }: { component: ComponentEntry; readme: Read
 				return example ? (
 					<Example key={index} component={component} example={example} title={block.title} layout={block.layout} />
 				) : (
-					<p key={index} className="text-sm text-destructive">
+					<p key={index} className="text-sm text-sc-destructive">
 						The README places examples/{block.src}.tsx, which doesn't exist.
 					</p>
 				);
@@ -175,13 +175,13 @@ export function ComponentsPage() {
 							<PageLink
 								key={component.folder}
 								page={component.page}
-								className="group/card flex flex-col gap-2 rounded-xl border border-border bg-background p-4 transition-shadow hover:shadow-md"
+								className="group/card flex flex-col gap-2 rounded-xl border border-sc-border bg-sc-background p-4 transition-shadow hover:shadow-md"
 							>
 								<span className="flex items-center gap-2 text-sm font-semibold">
 									{component.name}
-									<ArrowRight className="ml-auto size-4 text-muted-foreground transition-transform group-hover/card:translate-x-0.5" />
+									<ArrowRight className="ml-auto size-4 text-sc-muted-foreground transition-transform group-hover/card:translate-x-0.5" />
 								</span>
-								{component.readme && <span className="line-clamp-2 text-sm leading-6 text-muted-foreground">{summaryOf(component.readme)}</span>}
+								{component.readme && <span className="line-clamp-2 text-sm leading-6 text-sc-muted-foreground">{summaryOf(component.readme)}</span>}
 								{library && <SourceTag component={component} />}
 							</PageLink>
 						))}
